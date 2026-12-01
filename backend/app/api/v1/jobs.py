@@ -34,13 +34,8 @@ class JobOut(BaseModel):
         return to_utc_iso(value)
 
 
-@router.get("/{job_id}", response_model=JobOut)
-async def get_job(
-    job_id: str,
-    session: AsyncSession = Depends(get_db_session),
-) -> JobOut:
-    """The progress of one recognition run."""
-    job = await service.get_job(session, job_id)
+def job_out(job) -> JobOut:
+    """The DTO of a job."""
     return JobOut(
         id=job.id,
         score_id=job.score_id,
@@ -51,3 +46,13 @@ async def get_job(
         created_at=job.created_at,
         updated_at=job.updated_at,
     )
+
+
+@router.get("/{job_id}", response_model=JobOut)
+async def get_job(
+    job_id: str,
+    session: AsyncSession = Depends(get_db_session),
+) -> JobOut:
+    """The progress of one recognition run."""
+    job = await service.get_job(session, job_id)
+    return job_out(job)

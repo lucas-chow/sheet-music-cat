@@ -17,6 +17,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="SMC_", extra="ignore")
 
+    data_dir: Path = Path("data")
     database_path: Path = Path("data/sheet_music.db")
     model_dir: Path = Path("models")
     max_upload_mb: int = 32

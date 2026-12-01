@@ -21,6 +21,7 @@ services:
       platforms:
         - linux/arm64
     environment:
+      SMC_DATA_DIR: ${SMC_DATA_DIR:-/app/data}
       SMC_DATABASE_PATH: ${SMC_DATABASE_PATH:-/app/data/sheet_music.db}
       SMC_MODEL_DIR: ${SMC_MODEL_DIR:-/app/models}
       SMC_MAX_UPLOAD_MB: ${SMC_MAX_UPLOAD_MB:-32}
