@@ -8,6 +8,7 @@ Every created, changed, merged, split or retired rule or doc file gets a row her
 | 2026-12-01 | `docs/dependencies.md` | created | Every pinned dependency with its licence and maintenance status — the check `PROJECT.md` §8 asks for in Phase 0 |
 | 2026-12-01 | `docs/dev/git-and-collaboration.md` | changed | `DEV-GIT-02` now names `develop` as the integration branch; `main` holds what is released |
 | 2026-12-01 | `docs/dev/formats.md` | changed | `DEV-FMT-08` counts durations in quarter notes, the unit `PROJECT.md` §5.2 uses |
+| 2026-12-01 | `docs/numbered-dsl.md` | changed | The text format is specified now, with the symbols it uses and the ones it does not |
 | 2026-12-01 | `PROJECT.md` | changed | §7 carries the version prefix, §8 the containers and the package manager, §9 the tree that the code now matches |
 | 2026-12-01 | `docs/project/decisions.md` | changed | Decisions 15–17: the closest-key transposition, the duration unit, and the missing models |
 | 2026-12-01 | `docs/numbered-dsl.md` | created | Placeholder for the numbered-notation DSL, with the questions the specification has to settle |

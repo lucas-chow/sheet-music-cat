@@ -12,6 +12,7 @@ from xml.etree import ElementTree
 
 from app.convert.numbered import NumberedScore, numbered_to_musicxml
 from app.core.config import settings
+from app.core.errors import RecognitionError
 from app.core.types import JobStage, JobStatus, Notation
 from app.db.session import session_factory
 from app.grammar.checks import check_score
@@ -121,8 +122,20 @@ def _recognise_staff(prepared, work_dir: Path) -> tuple[str, dict]:
 
 
 def _recognise_numbered(prepared, work_dir: Path) -> tuple[str, dict]:
-    """Find the symbols on every page and assemble them."""
-    detector = OnnxDetector(settings.model_dir / DETECTOR_MODEL_NAME)
+    """Find the symbols on every page and assemble them.
+
+    The local detector comes first; when its model is not there, the Vision LLM
+    fallback reads the page as text — if it is switched on.
+    """
+    model = settings.model_dir / DETECTOR_MODEL_NAME
+    if model.exists():
+        return _recognise_with_detector(prepared, model)
+    return _recognise_with_vision_llm(prepared)
+
+
+def _recognise_with_detector(prepared, model: Path) -> tuple[str, dict]:
+    """The local detector, over every page."""
+    detector = OnnxDetector(model)
     score = NumberedScore()
     raw_notes: list[dict] = []
     for page in prepared.pages:
@@ -138,6 +151,31 @@ def _recognise_numbered(prepared, work_dir: Path) -> tuple[str, dict]:
                         "confidence": symbol.confidence,
                     }
                 )
+    return numbered_to_musicxml(score), {"notes": raw_notes}
+
+
+def _recognise_with_vision_llm(prepared) -> tuple[str, dict]:
+    """The Vision LLM fallback: the page as text, then the DSL."""
+    from app.clients.vision_llm import VisionLlm
+    from app.convert.dsl import parse_dsl
+
+    client = VisionLlm()
+    if not client.is_enabled:
+        raise RecognitionError(
+            "Neither the numbered-notation detector nor the Vision LLM fallback is available",
+            stage="recognise",
+        )
+    score = NumberedScore()
+    raw_notes: list[dict] = []
+    for page in prepared.pages:
+        text = client.read_page(page.path)
+        parsed = parse_dsl(text)
+        score.fifths = parsed.fifths
+        score.time_signature = parsed.time_signature
+        for measure in parsed.measures:
+            measure.index = len(score.measures) + 1
+            score.measures.append(measure)
+        raw_notes.append({"page": page.index, "text": text})
     return numbered_to_musicxml(score), {"notes": raw_notes}
 
 

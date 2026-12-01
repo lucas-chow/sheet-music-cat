@@ -3,10 +3,11 @@
 The DSL the Vision LLM fallback and the internal pipeline speak: a line of numbered musical
 notation as text, so it can be checked, diffed and searched before it becomes MusicXML.
 
-**Status: not yet specified.** The format is decided during the Spike phase (PROJECT.md §5.3) and
-written here when it is fixed. Until then, this file is a placeholder — do not build against it.
+**Status: specified.** The parser and the writer live in `backend/app/convert/dsl.py`; the
+parser is what the Vision LLM fallback answers with, and the grammar checker reads the result
+before it becomes MusicXML.
 
-## The shape it has to take
+## The format
 
 ```
 1=C 4/4
@@ -22,14 +23,37 @@ The sketch fixes three things already:
 | The measure line | Measures separated by `|`, digits as scale degrees, `-` for an extension |
 | The lyric line | `lyric:` followed by the syllables, aligned to the notes above |
 
-## What the specification has to settle
+## The symbols
 
-- How a dot is written above and below a digit, and how a duration underline is written.
-- How chords, section labels (rehearsal marks) and tempo changes are written.
-- How multiple lyric verses are written, and how the `男:` / `女:` / `合:` voice labels are written.
-- How the mid-piece time signature changes, repeat signs, segno and `To ⊕` are written.
-- How the bracketed alternative notes and the alternative chords are written.
-- The grammar the checker in `backend/app/grammar/` enforces, and the error it reports.
+| Written | Means |
+|---|---|
+| `1`–`7` | the scale degree; `0` is a rest |
+| `_` after a digit | one duration underline — an eighth |
+| `__` after a digit | two duration underlines — a sixteenth |
+| `'` after a digit | a dot above — an octave up |
+| `,` after a digit | a dot below — an octave down |
+| `~` after a digit | an augmentation dot |
+| `-` after a digit | the extension line — one more beat |
+| `\|` | a barline; `\|\|` is the final barline |
+
+## The lines
+
+| Line | Holds |
+|---|---|
+| `1=C 4/4` | the key and the time signature |
+| `\| 1 1 5 5 \| 6 6 5 - \|` | the notation, measures separated by the barlines |
+| `lyric: 一 閃 一 閃 \| ...` | the lyrics, bound to the notes in the order they were read |
+
+## What is still open
+
+- The chords, the section labels (rehearsal marks) and the tempo changes are written by the
+  MusicXML side, not by the text — the fallback does not read them yet.
+- The mid-piece time signature changes, the repeat signs, the segno and `To ⊕` are not in the
+  text either.
+- The bracketed alternative notes and the alternative chords are not in the text.
+
+Every symbol that *is* in the text is parsed, checked and converted; the rest stays on the
+MusicXML side, where the grammar checker still sees it.
 
 ## Rules that already apply
 
