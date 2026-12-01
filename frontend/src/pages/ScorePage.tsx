@@ -22,6 +22,7 @@ import { PracticeToolbar } from "../components/PracticeToolbar";
 import type { ScoreView } from "../components/ViewSwitch";
 import { ViewSwitch } from "../components/ViewSwitch";
 import { NumberedView } from "../components/NumberedView";
+import { Player } from "../components/Player";
 import { useStaffView } from "../components/useStaffView";
 import { useScore } from "../hooks/useScores";
 import type { MapAdapter } from "../adapters/types";
@@ -130,6 +131,8 @@ export function ScorePage() {
         </Typography>
         <ViewSwitch view={view} onChange={setView} />
       </Stack>
+
+      <Player scoreId={score.id} />
 
       <PracticeToolbar
         score={score}
