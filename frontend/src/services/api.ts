@@ -8,6 +8,7 @@
 
 import type {
   AnnotationOut,
+  LyricOut,
   JobOut,
   NumberedScoreOut,
   OcrResultOut,
@@ -17,7 +18,7 @@ import type {
   ScoreOut,
 } from "../api/schema";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
 
 /** An error carrying the backend's status and machine-readable code. */
 export class ApiError extends Error {
@@ -160,6 +161,22 @@ export async function uploadScore(file: File): Promise<JobOut> {
     throw await toApiError(response);
   }
   return (await response.json()) as JobOut;
+}
+
+/** The lyrics of a score. */
+export async function fetchLyrics(scoreId: string): Promise<LyricOut[]> {
+  return request<LyricOut[]>(`/scores/${scoreId}/lyrics`);
+}
+
+/** Replace the lyrics of a score. */
+export async function saveLyrics(
+  scoreId: string,
+  lines: { verse: number; text: string; note_id: string | null; position: number }[],
+): Promise<LyricOut[]> {
+  return request<LyricOut[]>(`/scores/${scoreId}/lyrics`, {
+    method: "PUT",
+    body: JSON.stringify({ lines }),
+  });
 }
 
 /** The progress of a recognition run. */

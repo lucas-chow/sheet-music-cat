@@ -1,0 +1,48 @@
+/** The practice toolbar: transpose, range, export and playback. */
+
+import { Button, Stack, Typography } from "@mui/material";
+import { useState } from "react";
+
+import type { ScoreDetailOut } from "../api/schema";
+import { transposeScore } from "../services/api";
+
+interface Props {
+  score: ScoreDetailOut;
+  onChanged: (score: ScoreDetailOut) => void;
+}
+
+/** The tools that sit above the score. */
+export function PracticeToolbar({ score, onChanged }: Props) {
+  const [semitones, setSemitones] = useState(0);
+  const [isBusy, setIsBusy] = useState(false);
+
+  async function transpose(by: number) {
+    setIsBusy(true);
+    try {
+      const moved = await transposeScore(score.id, semitones + by);
+      setSemitones(moved.transposition ?? 0);
+      onChanged(moved);
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  return (
+    <Stack
+      direction="row"
+      spacing={1}
+      useFlexGap
+      sx={{ alignItems: "center", flexWrap: "wrap" }}
+    >
+      <Button size="small" disabled={isBusy} onClick={() => void transpose(-1)}>
+        Down a semitone
+      </Button>
+      <Button size="small" disabled={isBusy} onClick={() => void transpose(1)}>
+        Up a semitone
+      </Button>
+      <Typography variant="body2">
+        {semitones > 0 ? `+${semitones}` : semitones} semitones
+      </Typography>
+    </Stack>
+  );
+}

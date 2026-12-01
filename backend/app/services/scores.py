@@ -9,7 +9,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import NotFoundError
 from app.core.types import JobStatus, Notation, ScoreView
-from app.db.models import Annotation, Lyric, RawRecognition, RecognitionJob, Score
+from app.db.models import (
+    Annotation,
+    Lyric,
+    RawRecognition,
+    RecognitionJob,
+    Score,
+    ScoreFile,
+)
 
 SCORE_ID_PREFIX = "sco_"
 JOB_ID_PREFIX = "job_"
@@ -125,6 +132,21 @@ async def store_raw_recognition(session: AsyncSession, score_id: str, payload: d
     )
     session.add(record)
     await session.flush()
+
+
+async def get_page(session: AsyncSession, score_id: str, page_number: int) -> ScoreFile:
+    """One prepared page of a score."""
+    result = await session.execute(
+        select(ScoreFile).where(
+            ScoreFile.score_id == score_id,
+            ScoreFile.kind == "preprocessed",
+            ScoreFile.page_number == page_number,
+        )
+    )
+    page = result.scalars().first()
+    if page is None:
+        raise NotFoundError(f"No page {page_number} in this score")
+    return page
 
 
 async def get_raw_recognition(session: AsyncSession, score_id: str) -> dict | None:

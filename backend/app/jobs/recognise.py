@@ -38,6 +38,7 @@ async def run_recognition(job_id: str, source_path: Path, notation: Notation) ->
             await session.commit()
 
             prepared = await asyncio.to_thread(prepare_score, source_path, work_dir)
+            await _record_pages(session, job, prepared)
             await _record(session, job, stage=JobStage.RECOGNISE, progress=0.3)
 
             musicxml, raw = await _recognise(prepared, notation, work_dir)
@@ -61,6 +62,29 @@ async def run_recognition(job_id: str, source_path: Path, notation: Notation) ->
     except Exception as error:  # noqa: BLE001 - the job records the failure
         logger.exception("recognition failed: job_id=%s", job_id)
         await _fail(job_id, str(error))
+
+
+async def _record_pages(session, job, prepared) -> None:
+    """Remember the pages that were prepared, for the correction interface."""
+    if not job.score_id:
+        return
+    from uuid import uuid4
+
+    from app.db.models import ScoreFile
+
+    for page in prepared.pages:
+        session.add(
+            ScoreFile(
+                id=f"file_{uuid4().hex[:12]}",
+                score_id=job.score_id,
+                kind="preprocessed",
+                path=str(page.path.relative_to(settings.data_dir)),
+                page_number=page.index,
+                width=page.width,
+                height=page.height,
+            )
+        )
+    await session.commit()
 
 
 async def _record(session, job, *, stage: JobStage, progress: float) -> None:

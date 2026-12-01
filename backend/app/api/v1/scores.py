@@ -15,6 +15,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.pagination import Page, page_params
 from app.convert.numbered import musicxml_to_numbered
+from app.core.config import settings
+from app.core.errors import NotFoundError
 from app.core.format import to_utc_iso
 from app.core.types import ScoreView
 from app.db.session import get_db_session
@@ -259,6 +261,21 @@ async def transpose_score(
     await service.save_musicxml(session, score, moved)
     await service.save_view_settings(session, score, transposition=semitones)
     return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=moved)
+
+
+@router.get("/{score_id}/pages/{page_number}")
+async def get_page_image(
+    score_id: str,
+    page_number: int,
+    session: AsyncSession = Depends(get_db_session),
+) -> FileResponse:
+    """One prepared page of a score, as the correction interface shows it."""
+    await service.get_score(session, score_id)
+    page = await service.get_page(session, score_id, page_number)
+    path = settings.data_dir / page.path
+    if not path.exists():
+        raise NotFoundError(f"The page is not there any more: {page_number}")
+    return FileResponse(path, media_type="image/png")
 
 
 @router.get("/{score_id}/ocr", response_model=OcrResultOut)
