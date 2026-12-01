@@ -25,6 +25,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project --all-extras
 
 COPY backend/ /app/backend/
+COPY ml_pipeline/ /app/ml_pipeline/
 COPY tools/ /app/tools/
 
 ENV PATH="/app/.venv/bin:${PATH}" \
@@ -37,7 +38,9 @@ RUN useradd --create-home --uid 10001 app \
 
 USER app
 
-WORKDIR /app/backend
+# The tests run from the repository root, so the test paths in pyproject.toml
+# resolve the way they do on the host.
+WORKDIR /app
 
 EXPOSE 8000
 
