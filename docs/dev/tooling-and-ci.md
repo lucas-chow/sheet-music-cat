@@ -123,6 +123,7 @@ Update this table in the same change that bumps any of these.
 | Frontend playback | Tone.js | 15.1.22 | MIDI playback |
 | Frontend lint / pkg | oxlint / pnpm | 1.95.0 / 12.6.0 | pnpm pinned in `package.json` |
 | Frontend test | Vitest + RTL | 5.1.2 / 16.3.3 | |
+| Training | Ultralytics YOLO + PyTorch | | The DGX Spark only; never in the backend image (DEV-ML-09) |
 | Container base | `python:3.12-slim`, `node:24-slim` | | `linux/arm64` |
 
 The full list with licences and maintenance status: [`docs/dependencies.md`](../dependencies.md).
