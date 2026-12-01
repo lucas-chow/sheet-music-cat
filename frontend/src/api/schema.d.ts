@@ -51,6 +51,10 @@ export interface JobOut {
   updated_at: string;
 }
 
+export interface KeyIn {
+  fifths: number;
+}
+
 export interface LyricOut {
   id: string;
   note_id: string | null;

@@ -4,7 +4,7 @@ import { Button, Stack, Typography } from "@mui/material";
 import { useState } from "react";
 
 import type { ScoreDetailOut } from "../api/schema";
-import { transposeScore } from "../services/api";
+import { changeScoreKey, transposeScore } from "../services/api";
 
 interface Props {
   score: ScoreDetailOut;
@@ -28,6 +28,16 @@ export function PracticeToolbar({
 }: Props) {
   const [semitones, setSemitones] = useState(0);
   const [isBusy, setIsBusy] = useState(false);
+
+  async function changeKeyBy(fifths: number) {
+    setIsBusy(true);
+    try {
+      const changed = await changeScoreKey(score.id, fifths);
+      onChanged(changed);
+    } finally {
+      setIsBusy(false);
+    }
+  }
 
   async function transpose(by: number) {
     setIsBusy(true);
@@ -56,6 +66,20 @@ export function PracticeToolbar({
       <Typography variant="body2">
         {semitones > 0 ? `+${semitones}` : semitones} semitones
       </Typography>
+      <Button
+        size="small"
+        disabled={isBusy}
+        onClick={() => void changeKeyBy(2)}
+      >
+        Sharpen the key
+      </Button>
+      <Button
+        size="small"
+        disabled={isBusy}
+        onClick={() => void changeKeyBy(-2)}
+      >
+        Flatten the key
+      </Button>
       <Button size="small" disabled={!canUndo || isSaving} onClick={onUndo}>
         Undo
       </Button>

@@ -9,6 +9,7 @@ from xml.etree import ElementTree
 
 from app.core.keys import transpose_fifths
 from app.core.pitch import Pitch, transpose_pitch
+from app.transpose.key import transpose_chords
 
 ACCIDENTAL_NAMES = {-2: "flat-flat", -1: "flat", 0: "natural", 1: "sharp", 2: "sharp-sharp"}
 
@@ -81,4 +82,6 @@ def transpose_musicxml(musicxml: str, semitones: int, preference: str = "auto") 
         _update_accidental(note, moved.alter)
     for element in root.findall(".//key/fifths"):
         element.text = str(new_fifths)
-    return ElementTree.tostring(root, encoding="unicode")
+    moved = ElementTree.tostring(root, encoding="unicode")
+    # The chord symbols move with the notes; a chord left behind would mislead.
+    return transpose_chords(moved, semitones, new_fifths)
