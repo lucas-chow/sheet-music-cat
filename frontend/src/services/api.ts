@@ -224,6 +224,26 @@ export async function fetchScoreExport(scoreId: string, format: string): Promise
   return response.arrayBuffer();
 }
 
+/** Change a note. */
+export async function updateNote(
+  scoreId: string,
+  noteId: string,
+  note: { step?: string; alter?: number; octave?: number; duration?: number; dots?: number },
+): Promise<ScoreDetailOut> {
+  return request<ScoreDetailOut>(`/scores/${scoreId}/notes/${noteId}`, {
+    method: "PATCH",
+    body: JSON.stringify(note),
+  });
+}
+
+/** Remove a note. */
+export async function deleteNote(
+  scoreId: string,
+  noteId: string,
+): Promise<ScoreDetailOut> {
+  return request<ScoreDetailOut>(`/scores/${scoreId}/notes/${noteId}`, { method: "DELETE" });
+}
+
 /** The progress of a recognition run. */
 export async function fetchJob(jobId: string): Promise<JobOut> {
   return request<JobOut>(`/jobs/${jobId}`);

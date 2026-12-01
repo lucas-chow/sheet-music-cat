@@ -8,6 +8,7 @@ import { API_BASE_URL, fetchOcrResult } from "../services/api";
 
 interface Props {
   scoreId: string;
+  onSelectNote?: (noteId: string) => void;
 }
 
 /** The low-confidence threshold the boxes are marked with. */
@@ -19,7 +20,7 @@ const LOW_CONFIDENCE = 0.75;
  * The page is the preprocessed image, and the boxes are the ones the
  * recognition found on it — the same coordinate system (PRJ-MUS-07).
  */
-export function CorrectionPanel({ scoreId }: Props) {
+export function CorrectionPanel({ scoreId, onSelectNote }: Props) {
   const [result, setResult] = useState<OcrResultOut | null>(null);
   const [page] = useState(1);
   const [selected, setSelected] = useState(0);
@@ -66,6 +67,7 @@ export function CorrectionPanel({ scoreId }: Props) {
           return (
             <Box
               key={note.id}
+              onClick={() => onSelectNote?.(note.id)}
               sx={{
                 position: "absolute",
                 left: box[0],

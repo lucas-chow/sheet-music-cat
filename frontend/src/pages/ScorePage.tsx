@@ -21,6 +21,8 @@ import { LyricsEditor } from "../components/LyricsEditor";
 import { PracticeToolbar } from "../components/PracticeToolbar";
 import type { ScoreView } from "../components/ViewSwitch";
 import { ViewSwitch } from "../components/ViewSwitch";
+import { DrawingOverlay } from "../components/DrawingOverlay";
+import { NoteEditor } from "../components/NoteEditor";
 import { NumberedView } from "../components/NumberedView";
 import { Player } from "../components/Player";
 import { useStaffView } from "../components/useStaffView";
@@ -47,6 +49,8 @@ export function ScorePage() {
   const [lyrics, setLyrics] = useState<LyricOut[]>([]);
   const [isAnnotating, setIsAnnotating] = useState(false);
   const [numberedAdapter, setNumberedAdapter] = useState<MapAdapter | null>(null);
+  const [selectedNote, setSelectedNote] = useState<string | null>(null);
+  const [isDrawing, setIsDrawing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const history = useHistory(null);
   const score = edited.id === scoreId ? edited.score : (data?.score ?? null);
@@ -167,6 +171,17 @@ export function ScorePage() {
               ) : (
                 <Typography variant="body2">The score is empty.</Typography>
               )}
+              <DrawingOverlay
+                isActive={isDrawing}
+                onDraw={(path) =>
+                  void onAddAnnotation({
+                    measureId: "m1",
+                    noteId: "",
+                    type: "drawing",
+                    content: path,
+                  })
+                }
+              />
               <AnnotationLayer
                 adapter={staff.adapter}
                 measures={measures}
@@ -213,9 +228,23 @@ export function ScorePage() {
       )}
 
       {panel === "correction" && (
-        <Paper variant="outlined" sx={{ p: 2 }}>
-          <CorrectionPanel scoreId={score.id} />
-        </Paper>
+        <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
+          <Paper variant="outlined" sx={{ p: 2, flexGrow: 1 }}>
+            <CorrectionPanel scoreId={score.id} onSelectNote={setSelectedNote} />
+          </Paper>
+          <Paper variant="outlined" sx={{ p: 2, width: 260 }}>
+            <NoteEditor
+              scoreId={score.id}
+              noteId={selectedNote}
+              onChanged={() => setEdited({ id: score.id, score })}
+            />
+            <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
+              <button type="button" onClick={() => setIsDrawing((current) => !current)}>
+                {isDrawing ? "Stop drawing" : "Draw on the score"}
+              </button>
+            </Stack>
+          </Paper>
+        </Stack>
       )}
     </Stack>
   );
