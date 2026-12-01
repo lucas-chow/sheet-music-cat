@@ -1,0 +1,21 @@
+# Decisions
+
+Recorded decisions, with the reason. A decision that is still waiting for an answer lives in
+[`open-decisions.md`](open-decisions.md).
+
+| # | Date | Decision | Reason |
+|---|---|---|---|
+| 1 | 2026-11-30 | MusicXML is the single source of truth | One document for display, transposition, playback and export; everything else is derived. [PRJ-MUS-01](music-rules.md) |
+| 2 | 2026-11-30 | The octave baseline is `1 = C4`, defined once | Numbered notation is relative; MusicXML is absolute; exactly one place may hold the mapping. [PRJ-MUS-02](music-rules.md) |
+| 3 | 2026-11-30 | Local-first ML; the Vision LLM is an opt-in Phase 3 fallback | The tool is personal and offline by default; a cloud model is a last resort, not the main path. [PRJ-MUS-14](music-rules.md) |
+| 4 | 2026-11-30 | Image recognition is the main path | Of the 12 samples only 2 are digitally native; the rest are images. `PROJECT.md` appendix B |
+| 5 | 2026-11-30 | The annotation layer anchors to note IDs, with a coordinate adapter | Pixel anchors break on transposition and re-layout; one adapter keeps the staff SVG and the numbered notation DOM in step. [PRJ-MUS-05](music-rules.md) |
+| 6 | 2026-11-30 | Staff OMR uses an existing engine behind an adapter | Training a staff OMR model is out of scope; Audiveris / oemer / homr are compared in Phase 0 |
+| 7 | 2026-12-01 | The engineering rules are ported from FEHD-IDAI's `docs/dev` set | The mechanism (rule IDs, MUST/SHOULD, precedence, overrides, changelog) fits and the stack-specific rules are rewritten. This file's port log is in [`docs/CHANGELOG.md`](../CHANGELOG.md) |
+| 8 | 2026-12-01 | The frontend uses MUI + Emotion | Keeps the styling rules from the ported set applicable, and the panels around the score canvas are ordinary application UI |
+| 9 | 2026-12-01 | The frontend's API types are generated from the OpenAPI spec | FastAPI → `contracts/backend/openapi.json` → `schema.d.ts`; no hand-written mirror of a DTO |
+| 10 | 2026-12-01 | Python is managed with uv, in a single root `pyproject.toml` | The backend and the ML pipeline share the lock file; the inference machine needs one install step |
+| 11 | 2026-12-01 | Everything runs in Docker, `linux/arm64` | Both machines are ARM64, so one image set serves the Mac mini and the DGX Spark; a host install drifts from the image |
+| 12 | 2026-12-01 | There is no CI pipeline | A single-user, single-machine project; the definition of done runs locally. `PROJECT.md` appendix |
+| 13 | 2026-12-01 | SQLite with SQLAlchemy 2.0 async | The data is one user's scores; a file that can be copied is a better backup than a server. `PROJECT.md` §2.7 |
+| 14 | 2026-12-01 | The API binds to loopback and is mounted under `/api/v1` | No accounts means loopback binding is the boundary; the version prefix keeps a future change from breaking the frontend |
