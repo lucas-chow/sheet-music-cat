@@ -1,21 +1,59 @@
-/** One score: the staff view, the numbered view, and the switch between them. */
+/** One score: the staff view, the numbered view, and the tools around them. */
 
-import { Alert, Box, CircularProgress, Paper, Stack, Typography } from "@mui/material";
-import { useState } from "react";
+import {
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  Paper,
+  Stack,
+  Tab,
+  Tabs,
+  Typography,
+} from "@mui/material";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
-import { NumberedView } from "../components/NumberedView";
+import type { AnnotationOut, LyricOut, ScoreDetailOut } from "../api/schema";
+import { AnnotationLayer } from "../components/AnnotationLayer";
+import { CorrectionPanel } from "../components/CorrectionPanel";
+import { LyricsEditor } from "../components/LyricsEditor";
+import { PracticeToolbar } from "../components/PracticeToolbar";
 import type { ScoreView } from "../components/ViewSwitch";
 import { ViewSwitch } from "../components/ViewSwitch";
+import { NumberedView } from "../components/NumberedView";
 import { useStaffView } from "../components/useStaffView";
 import { useScore } from "../hooks/useScores";
+import type { MapAdapter } from "../adapters/types";
+import { addAnnotation, fetchAnnotations, fetchLyrics, saveLyrics } from "../services/api";
+
+/** The panels beside the score. */
+type Panel = "score" | "lyrics" | "correction";
 
 /** The score page. */
 export function ScorePage() {
   const { scoreId } = useParams();
   const { data, isLoading, error } = useScore(scoreId);
   const [view, setView] = useState<ScoreView>("staff");
-  const staff = useStaffView(data?.score.musicxml ?? null);
+  const [panel, setPanel] = useState<Panel>("score");
+  const [edited, setEdited] = useState<{ id: string; score: ScoreDetailOut | null }>({
+    id: "",
+    score: null,
+  });
+  const [annotations, setAnnotations] = useState<AnnotationOut[]>([]);
+  const [lyrics, setLyrics] = useState<LyricOut[]>([]);
+  const [isAnnotating, setIsAnnotating] = useState(false);
+  const [numberedAdapter, setNumberedAdapter] = useState<MapAdapter | null>(null);
+  const score = edited.id === scoreId ? edited.score : (data?.score ?? null);
+  const staff = useStaffView(score?.musicxml ?? null);
+
+  useEffect(() => {
+    if (!scoreId) {
+      return;
+    }
+    fetchAnnotations(scoreId).then(setAnnotations).catch(() => setAnnotations([]));
+    fetchLyrics(scoreId).then(setLyrics).catch(() => setLyrics([]));
+  }, [scoreId]);
 
   if (isLoading) {
     return <CircularProgress />;
@@ -23,45 +61,129 @@ export function ScorePage() {
   if (error) {
     return <Alert severity="error">{error}</Alert>;
   }
-  if (!data) {
+  if (!score) {
     return <Alert severity="info">The score could not be opened.</Alert>;
   }
 
   const showStaff = view === "staff" || view === "side_by_side";
   const showNumbered = view === "numbered" || view === "side_by_side";
 
+  async function onAddAnnotation(annotation: {
+    measureId: string;
+    noteId: string;
+    type: string;
+    content: string;
+  }) {
+    if (!scoreId) {
+      return;
+    }
+    const created = await addAnnotation(scoreId, {
+      measure_id: annotation.measureId,
+      note_id: annotation.noteId,
+      type: annotation.type,
+      content: annotation.content,
+    });
+    setAnnotations((current) => [...current, created]);
+  }
+
+  async function onSaveLyrics() {
+    if (!scoreId) {
+      return;
+    }
+    const saved = await saveLyrics(
+      scoreId,
+      lyrics.map((line) => ({
+        verse: line.verse,
+        text: line.text,
+        note_id: line.note_id,
+        position: line.position,
+      })),
+    );
+    setLyrics(saved);
+  }
+
   return (
     <Stack spacing={2}>
       <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
         <Typography variant="h2" component="h2" sx={{ flexGrow: 1 }}>
-          {data.score.title ?? data.score.id}
+          {score.title ?? score.id}
         </Typography>
         <ViewSwitch view={view} onChange={setView} />
       </Stack>
 
-      {staff.error && <Alert severity="warning">{staff.error}</Alert>}
+      <PracticeToolbar
+        score={score}
+        onChanged={(changed) => setEdited({ id: score.id, score: changed })}
+      />
 
-      <Stack direction={view === "side_by_side" ? "row" : "column"} spacing={2}>
-        {showStaff && (
-          <Paper variant="outlined" sx={{ p: 2, flexGrow: 1, overflowX: "auto" }}>
-            {staff.svg ? (
-              <Box
-                className="staff-view"
-                data-testid="staff-view"
-                sx={{ "& svg": { width: "100%", height: "auto" } }}
-                dangerouslySetInnerHTML={{ __html: staff.svg }}
+      <Tabs value={panel} onChange={(_event, value: Panel) => setPanel(value)}>
+        <Tab label="Score" value="score" />
+        <Tab label="Lyrics" value="lyrics" />
+        <Tab label="Correction" value="correction" />
+      </Tabs>
+
+      {panel === "score" && (
+        <Stack direction={view === "side_by_side" ? "row" : "column"} spacing={2}>
+          {showStaff && (
+            <Paper variant="outlined" sx={{ p: 2, flexGrow: 1, overflowX: "auto", position: "relative" }}>
+              {staff.svg ? (
+                <Box
+                  className="staff-view"
+                  data-testid="staff-view"
+                  sx={{ "& svg": { width: "100%", height: "auto" } }}
+                  dangerouslySetInnerHTML={{ __html: staff.svg }}
+                />
+              ) : (
+                <Typography variant="body2">The score is empty.</Typography>
+              )}
+              <AnnotationLayer
+                adapter={staff.adapter}
+                annotations={annotations}
+                isActive={isAnnotating}
+                onAdd={(annotation) => void onAddAnnotation(annotation)}
               />
-            ) : (
-              <Typography variant="body2">The score is empty.</Typography>
-            )}
-          </Paper>
-        )}
-        {showNumbered && data.numbered && (
-          <Paper variant="outlined" sx={{ p: 2, flexGrow: 1 }}>
-            <NumberedView score={data.numbered} />
-          </Paper>
-        )}
-      </Stack>
+            </Paper>
+          )}
+          {showNumbered && data?.numbered && (
+            <Paper variant="outlined" sx={{ p: 2, flexGrow: 1, position: "relative" }}>
+              {data.numbered && (
+                <NumberedView score={data.numbered} onAdapter={setNumberedAdapter} />
+              )}
+              <AnnotationLayer
+                adapter={numberedAdapter}
+                annotations={annotations}
+                isActive={isAnnotating}
+                onAdd={(annotation) => void onAddAnnotation(annotation)}
+              />
+            </Paper>
+          )}
+          <Stack direction="row" spacing={1}>
+            <Button
+              size="small"
+              variant={isAnnotating ? "contained" : "outlined"}
+              onClick={() => setIsAnnotating((current) => !current)}
+            >
+              {isAnnotating ? "Stop annotating" : "Annotate the notes"}
+            </Button>
+          </Stack>
+        </Stack>
+      )}
+
+      {panel === "lyrics" && (
+        <Paper variant="outlined" sx={{ p: 2 }}>
+          <LyricsEditor
+            lyrics={lyrics}
+            onChange={setLyrics}
+            onSave={() => void onSaveLyrics()}
+          />
+        </Paper>
+      )}
+
+      {panel === "correction" && (
+        <Paper variant="outlined" sx={{ p: 2 }}>
+          <CorrectionPanel scoreId={score.id} />
+        </Paper>
+      )}
     </Stack>
   );
 }
