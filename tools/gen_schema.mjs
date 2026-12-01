@@ -18,10 +18,19 @@ const outputPath = resolve(root, "frontend/src/api/schema.d.ts");
 function toType(schema) {
   if (!schema) return "unknown";
   if (schema.$ref) return schema.$ref.split("/").pop();
+  if (schema.anyOf) {
+    const parts = schema.anyOf.map((entry) => toType(entry));
+    return [...new Set(parts)].join(" | ");
+  }
+  if (schema.enum) return schema.enum.map((value) => `'${value}'`).join(" | ");
   if (schema.type === "array") return `${toType(schema.items)}[]`;
   if (schema.type === "string") return "string";
   if (schema.type === "integer" || schema.type === "number") return "number";
   if (schema.type === "boolean") return "boolean";
+  if (schema.type === "null") return "null";
+  if (schema.type === "object" && schema.additionalProperties) {
+    return "Record<string, unknown>";
+  }
   return "unknown";
 }
 
@@ -46,7 +55,7 @@ function main() {
   ].join("\n");
   mkdirSync(dirname(outputPath), { recursive: true });
   writeFileSync(outputPath, `${header}\n${renderSchemas(spec.components?.schemas)}\n`);
-  console.log(`wrote frontend/src/api/schema.d.ts`);
+  console.log("wrote frontend/src/api/schema.d.ts");
 }
 
 main();

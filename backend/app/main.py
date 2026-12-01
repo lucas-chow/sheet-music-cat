@@ -1,11 +1,13 @@
 """The FastAPI application factory."""
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.v1.router import api_router
 from app.core.config import settings
-from app.core.errors import ApiError
+from app.core.errors import ApiError, ErrorCode
 from app.core.logging import configure_logging
 
 
@@ -22,6 +24,7 @@ def create_app() -> FastAPI:
     )
     _register_handlers(app)
     _register_health(app)
+    app.include_router(api_router, prefix="/api/v1")
     return app
 
 
@@ -40,6 +43,13 @@ def _register_handlers(app: FastAPI) -> None:
     async def handle_api_error(_request: Request, exc: ApiError) -> JSONResponse:
         content = {"detail": exc.detail, "code": exc.code}
         return JSONResponse(status_code=exc.status_code, content=content)
+
+    @app.exception_handler(RequestValidationError)
+    async def handle_validation_error(
+        _request: Request, _exc: RequestValidationError
+    ) -> JSONResponse:
+        content = {"detail": "The request is not valid", "code": ErrorCode.VALIDATION_ERROR}
+        return JSONResponse(status_code=422, content=content)
 
 
 app = create_app()
