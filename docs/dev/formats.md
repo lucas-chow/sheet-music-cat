@@ -55,12 +55,15 @@ Never `null`, `undefined`, `N/A` or an empty string.
 
 ### DEV-FMT-08 — MUST: Durations use one notation
 
-A duration is a fraction of a whole note internally (`0.5`, `0.25`, `1.5`) and is rendered as a
-fraction or a note name — never as a decimal in the UI.
+A duration is counted in quarter notes internally (`1` is a quarter, `0.5` an eighth, `0.25` a
+sixteenth — the unit the specification uses) and is rendered as a note name, never as a decimal in
+the UI.
 
 | Value | Shown as |
 |---|---|
-| `1` | 𝅝 (whole) |
+| `4` | 𝅝 (whole) |
+| `2` | 𝅗𝅥 (half) |
+| `1` | ♩ (quarter) |
 | `0.5` | ♪ (eighth) |
 | `0.25` | 𝅘𝅥𝅯 (sixteenth) |
 

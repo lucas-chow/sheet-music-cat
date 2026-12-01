@@ -22,7 +22,7 @@ WORKDIR /app
 
 # Dependencies first: the layer is reused while only the source changes.
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-install-project
+RUN uv sync --frozen --no-install-project --extra music
 
 COPY backend/ /app/backend/
 COPY tools/ /app/tools/
