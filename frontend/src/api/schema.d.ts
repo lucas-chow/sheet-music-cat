@@ -32,6 +32,10 @@ export interface Body_upload_score_api_v1_scores_upload_post {
   notation?: Notation;
 }
 
+export interface ExportIn {
+  format: 'musicxml' | 'midi' | 'pdf' | 'png';
+}
+
 export interface HTTPValidationError {
   detail?: ValidationError[];
 }

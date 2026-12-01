@@ -173,6 +173,26 @@
         "title": "Body_upload_score_api_v1_scores_upload_post",
         "type": "object"
       },
+      "ExportIn": {
+        "description": "The export format that is asked for.",
+        "properties": {
+          "format": {
+            "enum": [
+              "musicxml",
+              "midi",
+              "pdf",
+              "png"
+            ],
+            "title": "Format",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format"
+        ],
+        "title": "ExportIn",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1300,6 +1320,57 @@
           }
         },
         "summary": "Delete Annotation",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}/export": {
+      "post": {
+        "description": "Export a score, and send the file.",
+        "operationId": "export_score_api_v1_scores__score_id__export_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Score",
         "tags": [
           "scores"
         ]
