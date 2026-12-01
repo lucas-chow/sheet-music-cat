@@ -141,6 +141,38 @@
         "title": "AnnotationOut",
         "type": "object"
       },
+      "Body_import_score_api_v1_scores_import_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_import_score_api_v1_scores_import_post",
+        "type": "object"
+      },
+      "Body_upload_score_api_v1_scores_upload_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          },
+          "notation": {
+            "$ref": "#/components/schemas/Notation",
+            "default": "staff"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_score_api_v1_scores_upload_post",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -299,6 +331,120 @@
           "musicxml"
         ],
         "title": "MusicXmlIn",
+        "type": "object"
+      },
+      "Notation": {
+        "description": "The notation a score is written in.",
+        "enum": [
+          "staff",
+          "numbered"
+        ],
+        "title": "Notation",
+        "type": "string"
+      },
+      "NumberedMeasureOut": {
+        "description": "One measure of the numbered notation.",
+        "properties": {
+          "barline": {
+            "title": "Barline",
+            "type": "string"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/NumberedNoteOut"
+            },
+            "title": "Notes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "index",
+          "barline",
+          "notes"
+        ],
+        "title": "NumberedMeasureOut",
+        "type": "object"
+      },
+      "NumberedNoteOut": {
+        "description": "One note of the numbered notation.",
+        "properties": {
+          "accidental": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accidental"
+          },
+          "degree": {
+            "title": "Degree",
+            "type": "integer"
+          },
+          "dots": {
+            "title": "Dots",
+            "type": "integer"
+          },
+          "duration": {
+            "title": "Duration",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "octave": {
+            "title": "Octave",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "degree",
+          "octave",
+          "duration",
+          "dots",
+          "accidental"
+        ],
+        "title": "NumberedNoteOut",
+        "type": "object"
+      },
+      "NumberedScoreOut": {
+        "description": "A score in the numbered notation.",
+        "properties": {
+          "fifths": {
+            "title": "Fifths",
+            "type": "integer"
+          },
+          "measures": {
+            "items": {
+              "$ref": "#/components/schemas/NumberedMeasureOut"
+            },
+            "title": "Measures",
+            "type": "array"
+          },
+          "score_id": {
+            "title": "Score Id",
+            "type": "string"
+          },
+          "time_signature": {
+            "title": "Time Signature",
+            "type": "string"
+          }
+        },
+        "required": [
+          "score_id",
+          "fifths",
+          "time_signature",
+          "measures"
+        ],
+        "title": "NumberedScoreOut",
         "type": "object"
       },
       "OcrNoteOut": {
@@ -838,6 +984,90 @@
         ]
       }
     },
+    "/api/v1/scores/import": {
+      "post": {
+        "description": "Import a score as MusicXML or MIDI, without recognising anything.",
+        "operationId": "import_score_api_v1_scores_import_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_score_api_v1_scores_import_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Score",
+        "tags": [
+          "uploads"
+        ]
+      }
+    },
+    "/api/v1/scores/upload": {
+      "post": {
+        "description": "Upload a score and start its recognition.",
+        "operationId": "upload_score_api_v1_scores_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_score_api_v1_scores_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Score",
+        "tags": [
+          "uploads"
+        ]
+      }
+    },
     "/api/v1/scores/{score_id}": {
       "get": {
         "description": "One score, with its corrected MusicXML.",
@@ -1172,6 +1402,49 @@
           }
         },
         "summary": "Save Lyrics",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}/numbered": {
+      "get": {
+        "description": "The score as numbered notation, for the numbered view.",
+        "operationId": "get_numbered_score_api_v1_scores__score_id__numbered_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumberedScoreOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Numbered Score",
         "tags": [
           "scores"
         ]
