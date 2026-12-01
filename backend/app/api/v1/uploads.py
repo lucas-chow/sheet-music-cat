@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.jobs import JobOut, job_out
 from app.core.errors import ApiError, ErrorCode
-from app.core.types import Notation
+from app.core.types import JobStage, JobStatus, Notation
 from app.db.session import get_db_session
 from app.jobs.recognise import run_recognition
 from app.services import scores as service
@@ -35,8 +35,10 @@ async def upload_score(
     suffix = uploads.validate_upload(file.filename or "", len(data))
     existing = await service.find_score_by_hash(session, uploads.content_hash(data))
     if existing is not None:
+        path = uploads.store_upload(existing.id, data, suffix)
         job = await service.create_job(session, existing.id)
         await session.commit()
+        background_tasks.add_task(run_recognition, job.id, path, notation)
         return job_out(job)
     score = await service.create_score(
         session,
@@ -75,6 +77,9 @@ async def import_score(
         file_hash=uploads.content_hash(data),
     )
     job = await service.create_job(session, score.id)
+    job.status = JobStatus.DONE.value
+    job.stage = JobStage.SAVE.value
+    job.progress = 1.0
     await session.commit()
     return job_out(job)
 

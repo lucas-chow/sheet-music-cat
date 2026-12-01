@@ -11,7 +11,7 @@ import {
   Tabs,
   Typography,
 } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import type { AnnotationOut, LyricOut, ScoreDetailOut } from "../api/schema";
@@ -25,7 +25,9 @@ import { NumberedView } from "../components/NumberedView";
 import { useStaffView } from "../components/useStaffView";
 import { useScore } from "../hooks/useScores";
 import type { MapAdapter } from "../adapters/types";
-import { addAnnotation, fetchAnnotations, fetchLyrics, saveLyrics } from "../services/api";
+import { buildMeasureMap } from "../adapters/measures";
+import { addAnnotation, fetchAnnotations, fetchLyrics, saveLyrics, saveScore } from "../services/api";
+import { useHistory } from "../store/useHistory";
 
 /** The panels beside the score. */
 type Panel = "score" | "lyrics" | "correction";
@@ -44,7 +46,10 @@ export function ScorePage() {
   const [lyrics, setLyrics] = useState<LyricOut[]>([]);
   const [isAnnotating, setIsAnnotating] = useState(false);
   const [numberedAdapter, setNumberedAdapter] = useState<MapAdapter | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const history = useHistory(null);
   const score = edited.id === scoreId ? edited.score : (data?.score ?? null);
+  const measures = useMemo(() => buildMeasureMap(data?.numbered ?? null), [data?.numbered]);
   const staff = useStaffView(score?.musicxml ?? null);
 
   useEffect(() => {
@@ -67,6 +72,21 @@ export function ScorePage() {
 
   const showStaff = view === "staff" || view === "side_by_side";
   const showNumbered = view === "numbered" || view === "side_by_side";
+
+  async function restore(step: () => void) {
+    step();
+    const snapshot = history.current;
+    if (!snapshot || !scoreId) {
+      return;
+    }
+    setIsSaving(true);
+    try {
+      const saved = await saveScore(scoreId, snapshot.musicxml);
+      setEdited({ id: saved.id, score: saved });
+    } finally {
+      setIsSaving(false);
+    }
+  }
 
   async function onAddAnnotation(annotation: {
     measureId: string;
@@ -113,7 +133,15 @@ export function ScorePage() {
 
       <PracticeToolbar
         score={score}
-        onChanged={(changed) => setEdited({ id: score.id, score: changed })}
+        onChanged={(changed) => {
+          history.push({ musicxml: changed.musicxml ?? "", label: "transpose" });
+          setEdited({ id: score.id, score: changed });
+        }}
+        canUndo={history.canUndo}
+        canRedo={history.canRedo}
+        onUndo={() => void restore(history.undo)}
+        onRedo={() => void restore(history.redo)}
+        isSaving={isSaving}
       />
 
       <Tabs value={panel} onChange={(_event, value: Panel) => setPanel(value)}>
@@ -138,6 +166,7 @@ export function ScorePage() {
               )}
               <AnnotationLayer
                 adapter={staff.adapter}
+                measures={measures}
                 annotations={annotations}
                 isActive={isAnnotating}
                 onAdd={(annotation) => void onAddAnnotation(annotation)}
@@ -151,6 +180,7 @@ export function ScorePage() {
               )}
               <AnnotationLayer
                 adapter={numberedAdapter}
+                measures={measures}
                 annotations={annotations}
                 isActive={isAnnotating}
                 onAdd={(annotation) => void onAddAnnotation(annotation)}
