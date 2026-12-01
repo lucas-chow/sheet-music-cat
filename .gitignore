@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Sheet Music Studio — local data, weights and samples never enter the repository
+# (DEV-SEC-08, DEV-TOOL-12, DEV-STORE-13).
+/data/
+/models/
+/samples/
+
+# The secret-bearing environment file; docker/.env.example is committed instead
+# (DEV-CFG-04).
+/docker/.env
+
+# Frontend build output and installed packages.
+frontend/node_modules/
+frontend/dist/
+
+# Export artefacts written by a job (DEV-SEC-10).
+/data/exports/
