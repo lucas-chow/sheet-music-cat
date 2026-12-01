@@ -124,6 +124,27 @@ export async function changeScoreKey(
   });
 }
 
+/** Set the instrument a score is written for. */
+export async function setScoreInstrument(
+  scoreId: string,
+  instrument: string,
+): Promise<ScoreDetailOut> {
+  return request<ScoreDetailOut>(`/scores/${scoreId}/instrument`, {
+    method: "POST",
+    body: JSON.stringify({ instrument }),
+  });
+}
+
+/** The score as it sounds, rather than as it is written. */
+export async function fetchSoundingScore(
+  scoreId: string,
+  instrument: string,
+): Promise<ScoreDetailOut> {
+  return request<ScoreDetailOut>(
+    `/scores/${scoreId}/sound?instrument=${instrument}`,
+  );
+}
+
 /** The raw recognition result of a score. */
 export async function fetchOcrResult(scoreId: string): Promise<OcrResultOut> {
   return request<OcrResultOut>(`/scores/${scoreId}/ocr`);

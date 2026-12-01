@@ -40,6 +40,10 @@ export interface HTTPValidationError {
   detail?: ValidationError[];
 }
 
+export interface InstrumentIn {
+  instrument: 'alto_sax' | 'guitar' | 'flute' | 'piano';
+}
+
 export interface JobOut {
   created_at: string;
   error_detail: string | null;

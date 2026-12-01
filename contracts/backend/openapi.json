@@ -206,6 +206,26 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "InstrumentIn": {
+        "description": "The instrument a score is written for.",
+        "properties": {
+          "instrument": {
+            "enum": [
+              "alto_sax",
+              "guitar",
+              "flute",
+              "piano"
+            ],
+            "title": "Instrument",
+            "type": "string"
+          }
+        },
+        "required": [
+          "instrument"
+        ],
+        "title": "InstrumentIn",
+        "type": "object"
+      },
       "JobOut": {
         "description": "The state of a recognition run.",
         "properties": {
@@ -1392,6 +1412,59 @@
         ]
       }
     },
+    "/api/v1/scores/{score_id}/instrument": {
+      "post": {
+        "description": "Set the instrument a score is written for.",
+        "operationId": "set_instrument_api_v1_scores__score_id__instrument_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Instrument",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
     "/api/v1/scores/{score_id}/key": {
       "post": {
         "description": "Move a score into another key, respelling the notes.",
@@ -1731,6 +1804,59 @@
           }
         },
         "summary": "Get Range Suggestion",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}/sound": {
+      "get": {
+        "description": "The score as it sounds, rather than as it is written.",
+        "operationId": "get_sounding_pitch_api_v1_scores__score_id__sound_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "instrument",
+            "required": false,
+            "schema": {
+              "default": "alto_sax",
+              "title": "Instrument",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Sounding Pitch",
         "tags": [
           "scores"
         ]

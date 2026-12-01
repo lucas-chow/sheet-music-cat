@@ -18,12 +18,15 @@ from app.convert.numbered import musicxml_to_numbered
 from app.core.config import settings
 from app.core.errors import NotFoundError
 from app.core.format import to_utc_iso
+from app.core.instruments import instrument_of
 from app.core.keys import key_name
 from app.core.types import ScoreView
 from app.db.session import get_db_session
 from app.range.analysis import INSTRUMENT_RANGES, analyse_range, suggest_key
 from app.services import exports
 from app.services import scores as service
+from app.transpose.instrument import set_instrument as set_instrument_of
+from app.transpose.instrument import sounding_pitch as sounding_pitch_of
 from app.transpose.key import change_key as change_key_of
 from app.transpose.pitch import transpose_musicxml
 
@@ -160,6 +163,12 @@ class NumberedScoreOut(BaseModel):
     fifths: int
     time_signature: str
     measures: list[NumberedMeasureOut]
+
+
+class InstrumentIn(BaseModel):
+    """The instrument a score is written for."""
+
+    instrument: Literal["alto_sax", "guitar", "flute", "piano"]
 
 
 class KeyIn(BaseModel):
@@ -322,6 +331,31 @@ async def change_key(
     await service.save_musicxml(session, score, moved)
     await service.save_view_settings(session, score, target_key=key_name(body.fifths))
     return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=moved)
+
+
+@router.post("/{score_id}/instrument", response_model=ScoreDetailOut)
+async def set_instrument(
+    score_id: str,
+    body: InstrumentIn,
+    session: AsyncSession = Depends(get_db_session),
+) -> ScoreDetailOut:
+    """Set the instrument a score is written for."""
+    score = await service.get_score(session, score_id)
+    moved = set_instrument_of(score.musicxml, body.instrument)
+    await service.save_musicxml(session, score, moved)
+    return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=moved)
+
+
+@router.get("/{score_id}/sound", response_model=ScoreDetailOut)
+async def get_sounding_pitch(
+    score_id: str,
+    instrument: str = "alto_sax",
+    session: AsyncSession = Depends(get_db_session),
+) -> ScoreDetailOut:
+    """The score as it sounds, rather than as it is written."""
+    score = await service.get_score(session, score_id)
+    sounding = sounding_pitch_of(score.musicxml, instrument_of(instrument))
+    return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=sounding)
 
 
 @router.get("/{score_id}/numbered", response_model=NumberedScoreOut)

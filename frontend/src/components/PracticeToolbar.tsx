@@ -4,7 +4,7 @@ import { Button, Stack, Typography } from "@mui/material";
 import { useState } from "react";
 
 import type { ScoreDetailOut } from "../api/schema";
-import { changeScoreKey, transposeScore } from "../services/api";
+import { changeScoreKey, fetchSoundingScore, setScoreInstrument, transposeScore } from "../services/api";
 
 interface Props {
   score: ScoreDetailOut;
@@ -28,6 +28,26 @@ export function PracticeToolbar({
 }: Props) {
   const [semitones, setSemitones] = useState(0);
   const [isBusy, setIsBusy] = useState(false);
+
+  async function setInstrument(name: string) {
+    setIsBusy(true);
+    try {
+      const changed = await setScoreInstrument(score.id, name);
+      onChanged(changed);
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function showSounding() {
+    setIsBusy(true);
+    try {
+      const sounding = await fetchSoundingScore(score.id, "alto_sax");
+      onChanged(sounding);
+    } finally {
+      setIsBusy(false);
+    }
+  }
 
   async function changeKeyBy(fifths: number) {
     setIsBusy(true);
@@ -66,6 +86,27 @@ export function PracticeToolbar({
       <Typography variant="body2">
         {semitones > 0 ? `+${semitones}` : semitones} semitones
       </Typography>
+      <Button
+        size="small"
+        disabled={isBusy}
+        onClick={() => void setInstrument("alto_sax")}
+      >
+        For alto sax
+      </Button>
+      <Button
+        size="small"
+        disabled={isBusy}
+        onClick={() => void setInstrument("guitar")}
+      >
+        For guitar
+      </Button>
+      <Button
+        size="small"
+        disabled={isBusy}
+        onClick={() => void showSounding()}
+      >
+        As it sounds
+      </Button>
       <Button
         size="small"
         disabled={isBusy}
