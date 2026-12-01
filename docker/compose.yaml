@@ -1,0 +1,45 @@
+# The local development stack. Every published port is bound to 127.0.0.1
+# (DEV-TOOL-10): this is a personal tool, not a service.
+#
+#   make dev      bring the stack up
+#   make check    lint, format check, compile
+#   make test     the backend test suite
+#
+# The images are built for linux/arm64 — both machines are ARM64.
+
+name: sheet-music-cat
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+      platforms:
+        - linux/arm64
+    env_file:
+      - .env
+    environment:
+      SMC_DATABASE_PATH: /app/data/sheet_music.db
+      SMC_MODEL_DIR: /app/models
+    volumes:
+      - ../data:/app/data
+      - ../models:/app/models
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+      platforms:
+        - linux/arm64
+    env_file:
+      - .env
+    volumes:
+      - ../data:/app/data:ro
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:5173:80"
+    restart: unless-stopped

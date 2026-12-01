@@ -1,0 +1,15 @@
+.git
+.gitignore
+.claude
+docs
+samples
+data
+models
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/dist
+**/.venv
+*.md
+!README.md
