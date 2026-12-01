@@ -79,6 +79,16 @@ export interface Notation {
 
 }
 
+export interface NoteIn {
+  after_note_id?: string | null;
+  alter?: number | null;
+  dots?: number | null;
+  duration?: number | null;
+  measure?: string | null;
+  octave?: number | null;
+  step?: string | null;
+}
+
 export interface NumberedMeasureOut {
   barline: string;
   index: number;

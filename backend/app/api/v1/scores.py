@@ -14,6 +14,9 @@ from pydantic import BaseModel, Field, field_serializer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.pagination import Page, page_params
+from app.convert.notes import add_note as add_note_to
+from app.convert.notes import delete_note as delete_note_from
+from app.convert.notes import update_note as update_note_in
 from app.convert.numbered import musicxml_to_numbered
 from app.core.config import settings
 from app.core.errors import NotFoundError
@@ -163,6 +166,18 @@ class NumberedScoreOut(BaseModel):
     fifths: int
     time_signature: str
     measures: list[NumberedMeasureOut]
+
+
+class NoteIn(BaseModel):
+    """One note, as it is edited."""
+
+    measure: str | None = None
+    step: str | None = None
+    alter: int | None = Field(default=None, ge=-2, le=2)
+    octave: int | None = Field(default=None, ge=0, le=9)
+    duration: float | None = Field(default=None, gt=0)
+    dots: int | None = Field(default=None, ge=0, le=3)
+    after_note_id: str | None = None
 
 
 class InstrumentIn(BaseModel):
@@ -356,6 +371,62 @@ async def get_sounding_pitch(
     score = await service.get_score(session, score_id)
     sounding = sounding_pitch_of(score.musicxml, instrument_of(instrument))
     return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=sounding)
+
+
+@router.post("/{score_id}/notes", response_model=ScoreDetailOut, status_code=201)
+async def add_note(
+    score_id: str,
+    body: NoteIn,
+    session: AsyncSession = Depends(get_db_session),
+) -> ScoreDetailOut:
+    """Add a note to a measure."""
+    score = await service.get_score(session, score_id)
+    moved = add_note_to(
+        score.musicxml,
+        body.measure,
+        step=body.step,
+        octave=body.octave,
+        duration=body.duration,
+        alter=body.alter,
+        after_note_id=body.after_note_id,
+    )
+    await service.save_musicxml(session, score, moved)
+    return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=moved)
+
+
+@router.patch("/{score_id}/notes/{note_id}", response_model=ScoreDetailOut)
+async def update_note(
+    score_id: str,
+    note_id: str,
+    body: NoteIn,
+    session: AsyncSession = Depends(get_db_session),
+) -> ScoreDetailOut:
+    """Change a note."""
+    score = await service.get_score(session, score_id)
+    moved = update_note_in(
+        score.musicxml,
+        note_id,
+        step=body.step,
+        alter=body.alter,
+        octave=body.octave,
+        duration=body.duration,
+        dots=body.dots,
+    )
+    await service.save_musicxml(session, score, moved)
+    return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=moved)
+
+
+@router.delete("/{score_id}/notes/{note_id}", response_model=ScoreDetailOut)
+async def delete_note(
+    score_id: str,
+    note_id: str,
+    session: AsyncSession = Depends(get_db_session),
+) -> ScoreDetailOut:
+    """Remove a note."""
+    score = await service.get_score(session, score_id)
+    moved = delete_note_from(score.musicxml, note_id)
+    await service.save_musicxml(session, score, moved)
+    return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=moved)
 
 
 @router.get("/{score_id}/numbered", response_model=NumberedScoreOut)
