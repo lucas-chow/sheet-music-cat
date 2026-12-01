@@ -179,6 +179,19 @@ export async function saveLyrics(
   });
 }
 
+/** One export of a score, as bytes. */
+export async function fetchScoreExport(scoreId: string, format: string): Promise<ArrayBuffer> {
+  const response = await fetch(`${API_BASE_URL}/scores/${scoreId}/export`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ format }),
+  });
+  if (!response.ok) {
+    throw await toApiError(response);
+  }
+  return response.arrayBuffer();
+}
+
 /** The progress of a recognition run. */
 export async function fetchJob(jobId: string): Promise<JobOut> {
   return request<JobOut>(`/jobs/${jobId}`);
