@@ -46,36 +46,59 @@ def update_note(
     """Change a note, and return the new score."""
     root = ElementTree.fromstring(musicxml)
     note = _note_of(root, note_id)
-    if note is None:
-        return musicxml
     measure = _measure_of(root, note_id)
-    if measure is None:
+    if note is None or measure is None:
         return musicxml
-    pitch = note.find("pitch")
-    if pitch is not None and (step is not None or alter is not None or octave is not None):
-        if step is not None:
-            pitch.find("step").text = step
-        if octave is not None:
-            pitch.find("octave").text = str(octave)
-        alter_element = pitch.find("alter")
-        if alter:
-            if alter_element is None:
-                alter_element = ElementTree.SubElement(pitch, "alter")
-            alter_element.text = str(alter)
-        elif alter_element is not None:
-            pitch.remove(alter_element)
+    if step is not None or alter is not None or octave is not None:
+        _write_pitch(note, step=step, alter=alter, octave=octave)
     if duration is not None:
-        quarters = Fraction(duration).limit_denominator(64)
-        note.find("duration").text = str(int(quarters * _divisions_of(measure)))
-        type_element = note.find("type")
-        if type_element is not None:
-            type_element.text = xml_type(quarters)
+        _write_duration(note, measure, duration)
     if dots is not None:
-        for element in note.findall("dot"):
-            note.remove(element)
-        for _ in range(dots):
-            ElementTree.SubElement(note, "dot")
+        _write_dots(note, dots)
     return ElementTree.tostring(root, encoding="unicode")
+
+
+def _write_pitch(
+    note: ElementTree.Element,
+    *,
+    step: str | None = None,
+    alter: int | None = None,
+    octave: int | None = None,
+) -> None:
+    """Write the pitch of a note."""
+    pitch = note.find("pitch")
+    if pitch is None:
+        return
+    if step is not None:
+        pitch.find("step").text = step
+    if octave is not None:
+        pitch.find("octave").text = str(octave)
+    alter_element = pitch.find("alter")
+    if alter:
+        if alter_element is None:
+            alter_element = ElementTree.SubElement(pitch, "alter")
+        alter_element.text = str(alter)
+    elif alter_element is not None:
+        pitch.remove(alter_element)
+
+
+def _write_duration(
+    note: ElementTree.Element, measure: ElementTree.Element, duration: float
+) -> None:
+    """Write the duration of a note, with the type that follows it."""
+    quarters = Fraction(duration).limit_denominator(64)
+    note.find("duration").text = str(int(quarters * _divisions_of(measure)))
+    type_element = note.find("type")
+    if type_element is not None:
+        type_element.text = xml_type(quarters)
+
+
+def _write_dots(note: ElementTree.Element, dots: int) -> None:
+    """Write the augmentation dots of a note."""
+    for element in note.findall("dot"):
+        note.remove(element)
+    for _ in range(dots):
+        ElementTree.SubElement(note, "dot")
 
 
 def add_note(

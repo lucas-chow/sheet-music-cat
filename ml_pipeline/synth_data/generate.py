@@ -61,29 +61,9 @@ def build_sample(index: int, seed: int) -> Sample:
     symbols: list[Symbol] = []
     x = 0.0
     for _ in range(4):
-        notes: list[str] = []
-        for _ in range(beats):
-            degree = generator.choice(DEGREES)
-            duration = generator.choice(DURATIONS)
-            text = str(degree)
-            if duration == 0.5:
-                text += "_"
-            elif duration == 0.25:
-                text += "__"
-            notes.append(text)
-            width = 20.0
-            symbols.append(
-                Symbol(
-                    kind="digit",
-                    text=text,
-                    x=x,
-                    y=100.0,
-                    width=width,
-                    height=30.0,
-                )
-            )
-            x += width + 8.0
-        measures.append(" ".join(notes))
+        measure, measure_symbols, x = _build_measure(generator, beats, x)
+        measures.append(measure)
+        symbols.extend(measure_symbols)
         symbols.append(Symbol(kind="barline", text="|", x=x, y=90.0, width=3.0, height=60.0))
         x += 20.0
     return Sample(
@@ -93,6 +73,26 @@ def build_sample(index: int, seed: int) -> Sample:
         measures=measures,
         symbols=symbols,
     )
+
+
+def _build_measure(
+    generator: random.Random, beats: int, x: float
+) -> tuple[str, list[Symbol], float]:
+    """Build one measure of notation, and return where it ends."""
+    notes: list[str] = []
+    symbols: list[Symbol] = []
+    for _ in range(beats):
+        degree = generator.choice(DEGREES)
+        duration = generator.choice(DURATIONS)
+        text = str(degree)
+        if duration == 0.5:
+            text += "_"
+        elif duration == 0.25:
+            text += "__"
+        notes.append(text)
+        symbols.append(Symbol(kind="digit", text=text, x=x, y=100.0, width=20.0, height=30.0))
+        x += 28.0
+    return " ".join(notes), symbols, x
 
 
 def write_dataset(target: Path, count: int, seed: int = 0) -> list[Path]:
