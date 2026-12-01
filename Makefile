@@ -45,11 +45,14 @@ frontend-test: ## The frontend test suite
 
 .PHONY: migrate
 migrate: ## Apply pending migrations
+	$(COMPOSE) build api
 	$(COMPOSE) run --rm api alembic upgrade head
 
 .PHONY: revision
 revision: ## New migration: make revision m="describe change"
-	$(COMPOSE) run --rm api alembic revision --autogenerate -m "$(m)"
+	$(COMPOSE) build api
+	$(COMPOSE) run --rm -e PYTHONPATH=/workspace/backend -v $(CURDIR):/workspace -w /workspace api \
+		sh -c 'alembic revision --autogenerate --rev-id $$(date +%Y%m%d)_$$(printf "%04d" $$(ls backend/migrations/versions/*.py | wc -l | tr -d " ")) -m "$(m)"'
 
 .PHONY: export-contracts
 export-contracts: ## Regenerate contracts/backend/openapi.json and the frontend types
