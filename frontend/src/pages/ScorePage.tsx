@@ -221,6 +221,7 @@ export function ScorePage() {
         <Paper variant="outlined" sx={{ p: 2 }}>
           <LyricsEditor
             lyrics={lyrics}
+            noteIds={[...measures.keys()]}
             onChange={setLyrics}
             onSave={() => void onSaveLyrics()}
           />
