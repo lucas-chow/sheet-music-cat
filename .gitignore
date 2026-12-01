@@ -238,3 +238,6 @@ frontend/dist/
 
 # Export artefacts written by a job (DEV-SEC-10).
 /data/exports/
+
+# The codegraph index is a local tool artefact (DEV-TOOL-12).
+.codegraph/

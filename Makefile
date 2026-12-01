@@ -1,5 +1,5 @@
 # Every command runs in the container (DEV-TOOL-01). `make help` lists them.
-COMPOSE ?= docker compose
+COMPOSE ?= docker compose -f docker/compose.yaml
 
 .DEFAULT_GOAL := help
 
@@ -25,19 +25,23 @@ logs: ## Follow the stack logs
 
 .PHONY: check
 check: ## ruff lint + format check + compile (backend)
+	$(COMPOSE) build api
 	$(COMPOSE) run --rm api sh -c "ruff check . && ruff format --check . && python -m compileall -q app"
 
 .PHONY: test
 test: ## The backend test suite
+	$(COMPOSE) build api
 	$(COMPOSE) run --rm api pytest -q
 
 .PHONY: frontend-check
-frontend-check: ## oxlint + tsc -b (frontend)
-	$(COMPOSE) run --rm web sh -c "pnpm lint && pnpm typecheck"
+frontend-check: ## oxlint + tsc (frontend)
+	$(COMPOSE) build web-tools
+	$(COMPOSE) run --rm web-tools sh -c "pnpm lint && pnpm typecheck"
 
 .PHONY: frontend-test
 frontend-test: ## The frontend test suite
-	$(COMPOSE) run --rm web pnpm test
+	$(COMPOSE) build web-tools
+	$(COMPOSE) run --rm web-tools pnpm test
 
 .PHONY: migrate
 migrate: ## Apply pending migrations
@@ -49,12 +53,16 @@ revision: ## New migration: make revision m="describe change"
 
 .PHONY: export-contracts
 export-contracts: ## Regenerate contracts/backend/openapi.json and the frontend types
-	$(COMPOSE) run --rm api python tools/export_openapi.py
-	$(COMPOSE) run --rm web pnpm gen:schema
+	$(COMPOSE) run --rm -e PYTHONPATH=/workspace/backend -v $(CURDIR):/workspace -w /workspace api python tools/export_openapi.py
+	node tools/gen_schema.mjs
 
 .PHONY: lock-python
 lock-python: ## Refresh the Python lock file
-	$(COMPOSE) run --rm api uv lock
+	uv lock
+
+.PHONY: lock-frontend
+lock-frontend: ## Refresh the frontend lock file
+	pnpm --dir frontend install --lockfile-only
 
 .PHONY: shell
 shell: ## A shell in the backend container

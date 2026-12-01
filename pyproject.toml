@@ -1,0 +1,61 @@
+[project]
+name = "sheet-music-cat"
+version = "0.1.0"
+description = "Sheet Music Studio — local OMR/OCR recognition and MusicXML editing"
+requires-python = "==3.12.*"
+dependencies = [
+    "fastapi==0.165.0",
+    "uvicorn[standard]==0.55.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.3",
+    "sqlalchemy[asyncio]==2.1.9",
+    "aiosqlite==0.22.1",
+    "alembic==1.20.1",
+    "httpx==0.29.0",
+    "python-multipart==0.0.34",
+]
+
+[project.optional-dependencies]
+# The music-theory layer. Kept out of the base image until the grammar
+# checker lands, so the image stays small (DEV-TOOL-12).
+music = [
+    "music21==10.5.2",
+]
+# Image handling: PDF rendering and preprocessing.
+imaging = [
+    "pymupdf==2.2",
+    "opencv-python-headless==5.1.0.95",
+]
+# Inference for the numbered-notation detector.
+inference = [
+    "onnxruntime==1.32.0",
+    "numpy==2.5.5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "ruff==0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = [".venv", "backend/migrations/versions"]
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error::DeprecationWarning:app.*"]

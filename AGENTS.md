@@ -79,3 +79,5 @@ phase plan are [`PROJECT.md`](PROJECT.md); the domain rules are in
 Specifications: [docs/specs/](docs/specs/). The live plan: [`PROJECT.md`](PROJECT.md).
 The numbered-notation text format: [docs/numbered-dsl.md](docs/numbered-dsl.md).
 The OMR engine comparison: [docs/omr-evaluation.md](docs/omr-evaluation.md).
+The pinned dependencies, their licences and their maintenance status:
+[docs/dependencies.md](docs/dependencies.md).

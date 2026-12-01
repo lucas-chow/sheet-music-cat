@@ -14,7 +14,8 @@ matches the commit type.
 
 ### DEV-GIT-02 — SHOULD: Short-lived branches
 
-Hours to days, not weeks. Branch from and merge back to `main`.
+Hours to days, not weeks. Branch from and merge back to `develop`; `main` holds what has been
+released.
 
 ### DEV-GIT-03 — MUST: Conventional Commits
 

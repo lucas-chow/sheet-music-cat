@@ -1,8 +1,11 @@
 # Frontend image: build the Vite bundle, then serve it from nginx.
 # The nginx layer also proxies /api to the backend service, so the browser only
 # ever talks to one origin (DEV-SEC-06).
+#
+# The `build` stage keeps the sources and the installed packages, so the lint,
+# typecheck and test commands can run inside the image (DEV-TOOL-01).
 
-FROM node:22-slim AS build
+FROM node:24-slim AS build
 
 ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH \
