@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field, field_serializer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.pagination import Page, page_params
+from app.convert.numbered import musicxml_to_numbered
 from app.core.format import to_utc_iso
 from app.core.types import ScoreView
 from app.db.session import get_db_session
@@ -124,6 +125,34 @@ class OcrResultOut(BaseModel):
     score_id: str
     notes: list[OcrNoteOut]
     warnings: list[str] = Field(default_factory=list)
+
+
+class NumberedNoteOut(BaseModel):
+    """One note of the numbered notation."""
+
+    id: str
+    degree: int
+    octave: int
+    duration: float
+    dots: int
+    accidental: str | None
+
+
+class NumberedMeasureOut(BaseModel):
+    """One measure of the numbered notation."""
+
+    index: int
+    barline: str
+    notes: list[NumberedNoteOut]
+
+
+class NumberedScoreOut(BaseModel):
+    """A score in the numbered notation."""
+
+    score_id: str
+    fifths: int
+    time_signature: str
+    measures: list[NumberedMeasureOut]
 
 
 class RangeSuggestionOut(BaseModel):
@@ -245,6 +274,39 @@ async def get_ocr_result(
         for note in payload.get("notes", [])
     ]
     return OcrResultOut(score_id=score_id, notes=notes, warnings=payload.get("warnings", []))
+
+
+@router.get("/{score_id}/numbered", response_model=NumberedScoreOut)
+async def get_numbered_score(
+    score_id: str,
+    session: AsyncSession = Depends(get_db_session),
+) -> NumberedScoreOut:
+    """The score as numbered notation, for the numbered view."""
+    score = await service.get_score(session, score_id)
+    numbered = musicxml_to_numbered(score.musicxml)
+    return NumberedScoreOut(
+        score_id=score_id,
+        fifths=numbered.fifths,
+        time_signature=numbered.time_signature,
+        measures=[
+            NumberedMeasureOut(
+                index=measure.index,
+                barline=measure.barline,
+                notes=[
+                    NumberedNoteOut(
+                        id=note.id,
+                        degree=note.degree,
+                        octave=note.octave,
+                        duration=float(note.duration),
+                        dots=note.dots,
+                        accidental=note.accidental,
+                    )
+                    for note in measure.notes
+                ],
+            )
+            for measure in numbered.measures
+        ],
+    )
 
 
 @router.get("/{score_id}/range-suggestion", response_model=RangeSuggestionOut)

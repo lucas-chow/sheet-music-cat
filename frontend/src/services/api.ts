@@ -6,7 +6,16 @@
  * (DEV-HELP-05).
  */
 
-import type { Page_ScoreOut_ } from "../api/schema";
+import type {
+  AnnotationOut,
+  JobOut,
+  NumberedScoreOut,
+  OcrResultOut,
+  Page_ScoreOut_,
+  RangeSuggestionOut,
+  ScoreDetailOut,
+  ScoreOut,
+} from "../api/schema";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
 
@@ -61,4 +70,99 @@ export async function fetchHealth(): Promise<string> {
 /** Fetch a page of the score library. */
 export async function fetchScores(page = 1): Promise<Page_ScoreOut_> {
   return request<Page_ScoreOut_>(`/scores?page=${page}`);
+}
+
+/** Fetch one score with its corrected MusicXML. */
+export async function fetchScore(scoreId: string): Promise<ScoreDetailOut> {
+  return request<ScoreDetailOut>(`/scores/${scoreId}`);
+}
+
+/** Fetch one score as numbered notation. */
+export async function fetchNumberedScore(scoreId: string): Promise<NumberedScoreOut> {
+  return request<NumberedScoreOut>(`/scores/${scoreId}/numbered`);
+}
+
+/** Save the corrected MusicXML of a score. */
+export async function saveScore(scoreId: string, musicxml: string): Promise<ScoreDetailOut> {
+  return request<ScoreDetailOut>(`/scores/${scoreId}`, {
+    method: "PUT",
+    body: JSON.stringify({ musicxml }),
+  });
+}
+
+/** Save the display settings of a score. */
+export async function saveViewSettings(
+  scoreId: string,
+  settings: { view?: string; transposition?: number; target_key?: string },
+): Promise<ScoreOut> {
+  return request<ScoreOut>(`/scores/${scoreId}/view`, {
+    method: "PUT",
+    body: JSON.stringify(settings),
+  });
+}
+
+/** Transpose a score. */
+export async function transposeScore(
+  scoreId: string,
+  semitones: number,
+): Promise<ScoreDetailOut> {
+  return request<ScoreDetailOut>(`/scores/${scoreId}/transpose`, {
+    method: "POST",
+    body: JSON.stringify({ transposition: semitones }),
+  });
+}
+
+/** The raw recognition result of a score. */
+export async function fetchOcrResult(scoreId: string): Promise<OcrResultOut> {
+  return request<OcrResultOut>(`/scores/${scoreId}/ocr`);
+}
+
+/** A key that brings the score into the range of an instrument. */
+export async function fetchRangeSuggestion(
+  scoreId: string,
+  instrument: string,
+): Promise<RangeSuggestionOut> {
+  return request<RangeSuggestionOut>(
+    `/scores/${scoreId}/range-suggestion?instrument=${instrument}`,
+  );
+}
+
+/** Every annotation of a score. */
+export async function fetchAnnotations(scoreId: string): Promise<AnnotationOut[]> {
+  return request<AnnotationOut[]>(`/scores/${scoreId}/annotations`);
+}
+
+/** Add an annotation. */
+export async function addAnnotation(
+  scoreId: string,
+  annotation: { measure_id: string; note_id?: string; type: string; content: string },
+): Promise<AnnotationOut> {
+  return request<AnnotationOut>(`/scores/${scoreId}/annotations`, {
+    method: "POST",
+    body: JSON.stringify(annotation),
+  });
+}
+
+/** Delete one annotation. */
+export async function deleteAnnotation(
+  scoreId: string,
+  annotationId: string,
+): Promise<void> {
+  await request<void>(`/scores/${scoreId}/annotations/${annotationId}`, { method: "DELETE" });
+}
+
+/** Upload a score and start its recognition. */
+export async function uploadScore(file: File): Promise<JobOut> {
+  const form = new FormData();
+  form.append("file", file);
+  const response = await fetch(`${API_BASE_URL}/scores/upload`, { method: "POST", body: form });
+  if (!response.ok) {
+    throw await toApiError(response);
+  }
+  return (await response.json()) as JobOut;
+}
+
+/** The progress of a recognition run. */
+export async function fetchJob(jobId: string): Promise<JobOut> {
+  return request<JobOut>(`/jobs/${jobId}`);
 }

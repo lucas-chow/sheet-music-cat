@@ -3,7 +3,7 @@
 
 export interface AnnotationIn {
   content?: string;
-  measure_id?: string;
+  measure_id: string;
   note_id?: string | null;
   offset_x?: number;
   offset_y?: number;
@@ -12,15 +12,24 @@ export interface AnnotationIn {
 }
 
 export interface AnnotationOut {
-  content?: string;
-  id?: string;
-  measure_id?: string;
-  note_id?: string | null;
-  offset_x?: number;
-  offset_y?: number;
-  score_id?: string;
-  style?: Record<string, unknown> | null;
-  type?: 'text' | 'highlight' | 'fingering' | 'dynamic' | 'drawing';
+  content: string;
+  id: string;
+  measure_id: string;
+  note_id: string | null;
+  offset_x: number;
+  offset_y: number;
+  score_id: string;
+  style: Record<string, unknown> | null;
+  type: 'text' | 'highlight' | 'fingering' | 'dynamic' | 'drawing';
+}
+
+export interface Body_import_score_api_v1_scores_import_post {
+  file: string;
+}
+
+export interface Body_upload_score_api_v1_scores_upload_post {
+  file: string;
+  notation?: Notation;
 }
 
 export interface HTTPValidationError {
@@ -28,22 +37,22 @@ export interface HTTPValidationError {
 }
 
 export interface JobOut {
-  created_at?: string;
-  error_detail?: string | null;
-  id?: string;
-  progress?: number;
-  score_id?: string | null;
-  stage?: string | null;
-  status?: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED' | 'CANCELLED';
-  updated_at?: string;
+  created_at: string;
+  error_detail: string | null;
+  id: string;
+  progress: number;
+  score_id: string | null;
+  stage: string | null;
+  status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED' | 'CANCELLED';
+  updated_at: string;
 }
 
 export interface LyricOut {
-  id?: string;
-  note_id?: string | null;
-  position?: number;
-  text?: string;
-  verse?: number;
+  id: string;
+  note_id: string | null;
+  position: number;
+  text: string;
+  verse: number;
 }
 
 export interface LyricsIn {
@@ -51,72 +60,98 @@ export interface LyricsIn {
 }
 
 export interface MusicXmlIn {
-  musicxml?: string;
+  musicxml: string;
+}
+
+export interface Notation {
+
+}
+
+export interface NumberedMeasureOut {
+  barline: string;
+  index: number;
+  notes: NumberedNoteOut[];
+}
+
+export interface NumberedNoteOut {
+  accidental: string | null;
+  degree: number;
+  dots: number;
+  duration: number;
+  id: string;
+  octave: number;
+}
+
+export interface NumberedScoreOut {
+  fifths: number;
+  measures: NumberedMeasureOut[];
+  score_id: string;
+  time_signature: string;
 }
 
 export interface OcrNoteOut {
-  bbox?: number[] | null;
-  confidence?: number | null;
-  degree?: number;
-  duration?: number;
-  id?: string;
-  octave?: number;
+  bbox: number[] | null;
+  confidence: number | null;
+  degree: number;
+  duration: number;
+  id: string;
+  octave: number;
 }
 
 export interface OcrResultOut {
-  notes?: OcrNoteOut[];
-  score_id?: string;
+  notes: OcrNoteOut[];
+  score_id: string;
   warnings?: string[];
 }
 
 export interface Page_ScoreOut_ {
-  items?: ScoreOut[];
-  page?: number;
-  page_size?: number;
-  total?: number;
+  items: ScoreOut[];
+  page: number;
+  page_size: number;
+  total: number;
 }
 
 export interface RangeSuggestionOut {
-  current_highest?: number;
-  current_lowest?: number;
-  fits?: boolean;
-  instrument?: string;
-  semitones?: number | null;
+  current_highest: number;
+  current_lowest: number;
+  fits: boolean;
+  instrument: string;
+  semitones: number | null;
 }
 
 export interface ScoreDetailOut {
-  accidental_preference?: string;
-  created_at?: string;
-  id?: string;
-  measure_count?: number;
-  musicxml?: string;
-  notation?: 'staff' | 'numbered';
-  target_key?: string | null;
-  title?: string | null;
-  transposition?: number;
-  updated_at?: string;
-  view?: 'staff' | 'numbered' | 'side_by_side';
+  accidental_preference: string;
+  created_at: string;
+  id: string;
+  measure_count: number;
+  musicxml: string;
+  notation: 'staff' | 'numbered';
+  target_key: string | null;
+  title: string | null;
+  transposition: number;
+  updated_at: string;
+  view: 'staff' | 'numbered' | 'side_by_side';
 }
 
 export interface ScoreOut {
-  accidental_preference?: string;
-  created_at?: string;
-  id?: string;
-  measure_count?: number;
-  notation?: 'staff' | 'numbered';
-  target_key?: string | null;
-  title?: string | null;
-  transposition?: number;
-  updated_at?: string;
-  view?: 'staff' | 'numbered' | 'side_by_side';
+  accidental_preference: string;
+  created_at: string;
+  id: string;
+  measure_count: number;
+  notation: 'staff' | 'numbered';
+  target_key: string | null;
+  title: string | null;
+  transposition: number;
+  updated_at: string;
+  view: 'staff' | 'numbered' | 'side_by_side';
 }
 
 export interface ValidationError {
   ctx?: unknown;
   input?: unknown;
-  loc?: string | number[];
-  msg?: string;
-  type?: string;
+  loc: string | number[];
+  msg: string;
+  type: string;
 }
 
 export interface ViewSettingsIn {

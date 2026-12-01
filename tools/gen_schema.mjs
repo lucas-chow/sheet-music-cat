@@ -38,8 +38,12 @@ function toType(schema) {
 function renderSchemas(schemas) {
   return Object.entries(schemas ?? {})
     .map(([name, schema]) => {
+      const required = new Set(schema.required ?? []);
       const fields = Object.entries(schema.properties ?? {})
-        .map(([field, definition]) => `  ${field}?: ${toType(definition)};`)
+        .map(([field, definition]) => {
+          const optional = required.has(field) ? "" : "?";
+          return `  ${field}${optional}: ${toType(definition)};`;
+        })
         .join("\n");
       return `export interface ${name} {\n${fields}\n}`;
     })

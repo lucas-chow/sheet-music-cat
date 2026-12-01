@@ -5,6 +5,9 @@ import { Route, Routes } from "react-router-dom";
 const ScoreLibraryPage = lazy(() =>
   import("./pages/ScoreLibraryPage").then((module) => ({ default: module.ScoreLibraryPage })),
 );
+const ScorePage = lazy(() =>
+  import("./pages/ScorePage").then((module) => ({ default: module.ScorePage })),
+);
 
 /** The route table; route-level code is lazy-loaded (DEV-UI-05). */
 export function App() {
@@ -17,6 +20,7 @@ export function App() {
         <Suspense fallback={<Typography>Loading…</Typography>}>
           <Routes>
             <Route path="/" element={<ScoreLibraryPage />} />
+            <Route path="/score/:scoreId" element={<ScorePage />} />
             <Route path="*" element={<Typography>Page not found</Typography>} />
           </Routes>
         </Suspense>
