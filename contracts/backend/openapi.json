@@ -1,0 +1,1405 @@
+{
+  "components": {
+    "schemas": {
+      "AnnotationIn": {
+        "description": "The body of a new annotation.",
+        "properties": {
+          "content": {
+            "default": "",
+            "title": "Content",
+            "type": "string"
+          },
+          "measure_id": {
+            "title": "Measure Id",
+            "type": "string"
+          },
+          "note_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Id"
+          },
+          "offset_x": {
+            "default": 0.0,
+            "title": "Offset X",
+            "type": "number"
+          },
+          "offset_y": {
+            "default": 0.0,
+            "title": "Offset Y",
+            "type": "number"
+          },
+          "style": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Style"
+          },
+          "type": {
+            "default": "text",
+            "enum": [
+              "text",
+              "highlight",
+              "fingering",
+              "dynamic",
+              "drawing"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "measure_id"
+        ],
+        "title": "AnnotationIn",
+        "type": "object"
+      },
+      "AnnotationOut": {
+        "description": "One annotation.",
+        "properties": {
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "measure_id": {
+            "title": "Measure Id",
+            "type": "string"
+          },
+          "note_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Id"
+          },
+          "offset_x": {
+            "title": "Offset X",
+            "type": "number"
+          },
+          "offset_y": {
+            "title": "Offset Y",
+            "type": "number"
+          },
+          "score_id": {
+            "title": "Score Id",
+            "type": "string"
+          },
+          "style": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Style"
+          },
+          "type": {
+            "enum": [
+              "text",
+              "highlight",
+              "fingering",
+              "dynamic",
+              "drawing"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "score_id",
+          "measure_id",
+          "note_id",
+          "type",
+          "content",
+          "style",
+          "offset_x",
+          "offset_y"
+        ],
+        "title": "AnnotationOut",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "JobOut": {
+        "description": "The state of a recognition run.",
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "error_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Detail"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "progress": {
+            "title": "Progress",
+            "type": "number"
+          },
+          "score_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Id"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "status": {
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "DONE",
+              "FAILED",
+              "CANCELLED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "score_id",
+          "status",
+          "stage",
+          "progress",
+          "error_detail",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "JobOut",
+        "type": "object"
+      },
+      "LyricOut": {
+        "description": "One lyric line.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "note_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Id"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "verse": {
+            "title": "Verse",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "verse",
+          "note_id",
+          "text",
+          "position"
+        ],
+        "title": "LyricOut",
+        "type": "object"
+      },
+      "LyricsIn": {
+        "description": "The lyrics of a score, verse by verse.",
+        "properties": {
+          "lines": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "title": "LyricsIn",
+        "type": "object"
+      },
+      "MusicXmlIn": {
+        "description": "The corrected MusicXML of a score.",
+        "properties": {
+          "musicxml": {
+            "title": "Musicxml",
+            "type": "string"
+          }
+        },
+        "required": [
+          "musicxml"
+        ],
+        "title": "MusicXmlIn",
+        "type": "object"
+      },
+      "OcrNoteOut": {
+        "description": "One note of the raw recognition result.",
+        "properties": {
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bbox"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "degree": {
+            "title": "Degree",
+            "type": "integer"
+          },
+          "duration": {
+            "title": "Duration",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "octave": {
+            "title": "Octave",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "degree",
+          "octave",
+          "duration",
+          "confidence",
+          "bbox"
+        ],
+        "title": "OcrNoteOut",
+        "type": "object"
+      },
+      "OcrResultOut": {
+        "description": "The raw recognition result of a score.",
+        "properties": {
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/OcrNoteOut"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "score_id": {
+            "title": "Score Id",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "score_id",
+          "notes"
+        ],
+        "title": "OcrResultOut",
+        "type": "object"
+      },
+      "Page_ScoreOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScoreOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "page_size",
+          "total"
+        ],
+        "title": "Page[ScoreOut]",
+        "type": "object"
+      },
+      "RangeSuggestionOut": {
+        "description": "A suggested key for an instrument.",
+        "properties": {
+          "current_highest": {
+            "title": "Current Highest",
+            "type": "integer"
+          },
+          "current_lowest": {
+            "title": "Current Lowest",
+            "type": "integer"
+          },
+          "fits": {
+            "title": "Fits",
+            "type": "boolean"
+          },
+          "instrument": {
+            "title": "Instrument",
+            "type": "string"
+          },
+          "semitones": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semitones"
+          }
+        },
+        "required": [
+          "instrument",
+          "current_lowest",
+          "current_highest",
+          "semitones",
+          "fits"
+        ],
+        "title": "RangeSuggestionOut",
+        "type": "object"
+      },
+      "ScoreDetailOut": {
+        "description": "One score, with its corrected MusicXML.",
+        "properties": {
+          "accidental_preference": {
+            "title": "Accidental Preference",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "measure_count": {
+            "title": "Measure Count",
+            "type": "integer"
+          },
+          "musicxml": {
+            "title": "Musicxml",
+            "type": "string"
+          },
+          "notation": {
+            "enum": [
+              "staff",
+              "numbered"
+            ],
+            "title": "Notation",
+            "type": "string"
+          },
+          "target_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Key"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "transposition": {
+            "title": "Transposition",
+            "type": "integer"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "staff",
+              "numbered",
+              "side_by_side"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "notation",
+          "view",
+          "transposition",
+          "target_key",
+          "accidental_preference",
+          "measure_count",
+          "created_at",
+          "updated_at",
+          "musicxml"
+        ],
+        "title": "ScoreDetailOut",
+        "type": "object"
+      },
+      "ScoreOut": {
+        "description": "One score in the library.",
+        "properties": {
+          "accidental_preference": {
+            "title": "Accidental Preference",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "measure_count": {
+            "title": "Measure Count",
+            "type": "integer"
+          },
+          "notation": {
+            "enum": [
+              "staff",
+              "numbered"
+            ],
+            "title": "Notation",
+            "type": "string"
+          },
+          "target_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Key"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "transposition": {
+            "title": "Transposition",
+            "type": "integer"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "staff",
+              "numbered",
+              "side_by_side"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "notation",
+          "view",
+          "transposition",
+          "target_key",
+          "accidental_preference",
+          "measure_count",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ScoreOut",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "ViewSettingsIn": {
+        "description": "The display settings of a score.",
+        "properties": {
+          "accidental_preference": {
+            "anyOf": [
+              {
+                "enum": [
+                  "auto",
+                  "sharp",
+                  "flat"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accidental Preference"
+          },
+          "target_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Key"
+          },
+          "transposition": {
+            "anyOf": [
+              {
+                "maximum": 24.0,
+                "minimum": -24.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transposition"
+          },
+          "view": {
+            "anyOf": [
+              {
+                "enum": [
+                  "staff",
+                  "numbered",
+                  "side_by_side"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "View"
+          }
+        },
+        "title": "ViewSettingsIn",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Sheet Music Studio API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/jobs/{job_id}": {
+      "get": {
+        "description": "The progress of one recognition run.",
+        "operationId": "get_job_api_v1_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Job",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/scores": {
+      "get": {
+        "description": "The score library, newest first.",
+        "operationId": "list_scores_api_v1_scores_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ScoreOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Scores",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}": {
+      "get": {
+        "description": "One score, with its corrected MusicXML.",
+        "operationId": "get_score_api_v1_scores__score_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Score",
+        "tags": [
+          "scores"
+        ]
+      },
+      "put": {
+        "description": "Save the corrected MusicXML.",
+        "operationId": "save_score_api_v1_scores__score_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MusicXmlIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Score",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}/annotations": {
+      "get": {
+        "description": "Every annotation of a score.",
+        "operationId": "list_annotations_api_v1_scores__score_id__annotations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AnnotationOut"
+                  },
+                  "title": "Response List Annotations Api V1 Scores  Score Id  Annotations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Annotations",
+        "tags": [
+          "scores"
+        ]
+      },
+      "post": {
+        "description": "Add an annotation, anchored to a measure and a note.",
+        "operationId": "create_annotation_api_v1_scores__score_id__annotations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnotationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnotationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Annotation",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}/annotations/{annotation_id}": {
+      "delete": {
+        "description": "Delete one annotation.",
+        "operationId": "delete_annotation_api_v1_scores__score_id__annotations__annotation_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "annotation_id",
+            "required": true,
+            "schema": {
+              "title": "Annotation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Annotation",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}/lyrics": {
+      "get": {
+        "description": "The lyrics of a score, verse by verse.",
+        "operationId": "list_lyrics_api_v1_scores__score_id__lyrics_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LyricOut"
+                  },
+                  "title": "Response List Lyrics Api V1 Scores  Score Id  Lyrics Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Lyrics",
+        "tags": [
+          "scores"
+        ]
+      },
+      "put": {
+        "description": "Replace the lyrics of a score.",
+        "operationId": "save_lyrics_api_v1_scores__score_id__lyrics_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LyricsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LyricOut"
+                  },
+                  "title": "Response Save Lyrics Api V1 Scores  Score Id  Lyrics Put",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Lyrics",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}/ocr": {
+      "get": {
+        "description": "The raw recognition result of a score, with its bboxes and confidences.",
+        "operationId": "get_ocr_result_api_v1_scores__score_id__ocr_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcrResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Ocr Result",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}/range-suggestion": {
+      "get": {
+        "description": "A key that brings the score into the range of an instrument.",
+        "operationId": "get_range_suggestion_api_v1_scores__score_id__range_suggestion_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "instrument",
+            "required": false,
+            "schema": {
+              "default": "alto_sax",
+              "title": "Instrument",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RangeSuggestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Range Suggestion",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}/transpose": {
+      "post": {
+        "description": "Transpose a score and save the result.",
+        "operationId": "transpose_score_api_v1_scores__score_id__transpose_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ViewSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Transpose Score",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}/view": {
+      "put": {
+        "description": "Save the display settings of a score.",
+        "operationId": "save_view_settings_api_v1_scores__score_id__view_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ViewSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save View Settings",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Healthz Healthz Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Healthz"
+      }
+    }
+  }
+}

@@ -50,6 +50,11 @@ exclude = [".venv", "backend/migrations/versions"]
 [tool.ruff.lint]
 select = ["B", "E", "F", "I", "UP"]
 
+[tool.ruff.lint.per-file-ignores]
+# FastAPI's dependency injection puts the call in the argument default; that is
+# the framework's own pattern, not an accident.
+"backend/app/api/v1/*.py" = ["B008"]
+
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
 

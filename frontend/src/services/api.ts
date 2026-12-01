@@ -2,8 +2,11 @@
  * The one API client.
  *
  * Every backend call goes through this module (DEV-UI-06); no component uses
- * `fetch` directly (DEV-UI-07).
+ * `fetch` directly (DEV-UI-07). The types come from the generated contract
+ * (DEV-HELP-05).
  */
+
+import type { Page_ScoreOut_ } from "../api/schema";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
 
@@ -56,23 +59,6 @@ export async function fetchHealth(): Promise<string> {
 }
 
 /** Fetch a page of the score library. */
-export async function fetchScores(page = 1): Promise<Page<ScoreSummary>> {
-  return request<Page<ScoreSummary>>(`/scores?page=${page}`);
-}
-
-/** One score in the library. */
-export interface ScoreSummary {
-  id: string;
-  title: string | null;
-  notation: "staff" | "numbered";
-  created_at: string;
-  view: "staff" | "numbered" | "side_by_side";
-}
-
-/** The shared page shape (DEV-API-09). */
-export interface Page<T> {
-  items: T[];
-  page: number;
-  page_size: number;
-  total: number;
+export async function fetchScores(page = 1): Promise<Page_ScoreOut_> {
+  return request<Page_ScoreOut_>(`/scores?page=${page}`);
 }
