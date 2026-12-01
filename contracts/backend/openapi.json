@@ -283,6 +283,22 @@
         "title": "JobOut",
         "type": "object"
       },
+      "KeyIn": {
+        "description": "The key a score is moved into, as a fifths count.",
+        "properties": {
+          "fifths": {
+            "maximum": 7.0,
+            "minimum": -7.0,
+            "title": "Fifths",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fifths"
+        ],
+        "title": "KeyIn",
+        "type": "object"
+      },
       "LyricOut": {
         "description": "One lyric line.",
         "properties": {
@@ -1371,6 +1387,59 @@
           }
         },
         "summary": "Export Score",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}/key": {
+      "post": {
+        "description": "Move a score into another key, respelling the notes.",
+        "operationId": "change_key_api_v1_scores__score_id__key_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Key",
         "tags": [
           "scores"
         ]

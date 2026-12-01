@@ -113,6 +113,17 @@ export async function transposeScore(
   });
 }
 
+/** Move a score into another key. */
+export async function changeScoreKey(
+  scoreId: string,
+  fifths: number,
+): Promise<ScoreDetailOut> {
+  return request<ScoreDetailOut>(`/scores/${scoreId}/key`, {
+    method: "POST",
+    body: JSON.stringify({ fifths }),
+  });
+}
+
 /** The raw recognition result of a score. */
 export async function fetchOcrResult(scoreId: string): Promise<OcrResultOut> {
   return request<OcrResultOut>(`/scores/${scoreId}/ocr`);

@@ -18,11 +18,13 @@ from app.convert.numbered import musicxml_to_numbered
 from app.core.config import settings
 from app.core.errors import NotFoundError
 from app.core.format import to_utc_iso
+from app.core.keys import key_name
 from app.core.types import ScoreView
 from app.db.session import get_db_session
 from app.range.analysis import INSTRUMENT_RANGES, analyse_range, suggest_key
 from app.services import exports
 from app.services import scores as service
+from app.transpose.key import change_key as change_key_of
 from app.transpose.pitch import transpose_musicxml
 
 router = APIRouter(prefix="/scores", tags=["scores"])
@@ -158,6 +160,12 @@ class NumberedScoreOut(BaseModel):
     fifths: int
     time_signature: str
     measures: list[NumberedMeasureOut]
+
+
+class KeyIn(BaseModel):
+    """The key a score is moved into, as a fifths count."""
+
+    fifths: int = Field(ge=-7, le=7)
 
 
 class ExportIn(BaseModel):
@@ -300,6 +308,20 @@ async def get_ocr_result(
         for note in payload.get("notes", [])
     ]
     return OcrResultOut(score_id=score_id, notes=notes, warnings=payload.get("warnings", []))
+
+
+@router.post("/{score_id}/key", response_model=ScoreDetailOut)
+async def change_key(
+    score_id: str,
+    body: KeyIn,
+    session: AsyncSession = Depends(get_db_session),
+) -> ScoreDetailOut:
+    """Move a score into another key, respelling the notes."""
+    score = await service.get_score(session, score_id)
+    moved = change_key_of(score.musicxml, body.fifths, score.accidental_preference)
+    await service.save_musicxml(session, score, moved)
+    await service.save_view_settings(session, score, target_key=key_name(body.fifths))
+    return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=moved)
 
 
 @router.get("/{score_id}/numbered", response_model=NumberedScoreOut)
