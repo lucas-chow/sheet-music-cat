@@ -1,0 +1,52 @@
+/**
+ * Turn the OpenAPI snapshot into the frontend's TypeScript types.
+ *
+ * The generated file is never hand-edited (DEV-HELP-04, DEV-HELP-05).
+ * Run through `make export-contracts`.
+ */
+
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, "..");
+const specPath = resolve(root, "contracts/backend/openapi.json");
+const outputPath = resolve(root, "frontend/src/api/schema.d.ts");
+
+/** A JSON-schema type as a TypeScript type. */
+function toType(schema) {
+  if (!schema) return "unknown";
+  if (schema.$ref) return schema.$ref.split("/").pop();
+  if (schema.type === "array") return `${toType(schema.items)}[]`;
+  if (schema.type === "string") return "string";
+  if (schema.type === "integer" || schema.type === "number") return "number";
+  if (schema.type === "boolean") return "boolean";
+  return "unknown";
+}
+
+/** One interface per schema in the spec. */
+function renderSchemas(schemas) {
+  return Object.entries(schemas ?? {})
+    .map(([name, schema]) => {
+      const fields = Object.entries(schema.properties ?? {})
+        .map(([field, definition]) => `  ${field}?: ${toType(definition)};`)
+        .join("\n");
+      return `export interface ${name} {\n${fields}\n}`;
+    })
+    .join("\n\n");
+}
+
+function main() {
+  const spec = JSON.parse(readFileSync(specPath, "utf8"));
+  const header = [
+    "// Generated from contracts/backend/openapi.json by tools/gen_schema.mjs.",
+    "// Never hand-edit this file (DEV-HELP-04).",
+    "",
+  ].join("\n");
+  mkdirSync(dirname(outputPath), { recursive: true });
+  writeFileSync(outputPath, `${header}\n${renderSchemas(spec.components?.schemas)}\n`);
+  console.log(`wrote frontend/src/api/schema.d.ts`);
+}
+
+main();

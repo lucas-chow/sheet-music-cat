@@ -18,7 +18,7 @@ Use bound parameters or SQLAlchemy expressions.
 
 ```python
 await session.execute(text("SELECT * FROM score WHERE score_id = :id"), {"id": score_id})  # good
-await session.execute(text(f"SELECT * FROM score WHERE score_id = '{score_id}'"))          # injection
+await session.execute(text(f"SELECT * FROM score WHERE score_id = '{score_id}'"))  # injection
 ```
 
 ### DEV-SEC-03 — MUST NOT: Execute dynamic code

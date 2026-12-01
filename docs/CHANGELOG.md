@@ -5,6 +5,8 @@ Every created, changed, merged, split or retired rule or doc file gets a row her
 
 | Date | File | Action | Reason |
 |---|---|---|---|
+| 2026-12-01 | `docs/dependencies.md` | created | Every pinned dependency with its licence and maintenance status — the check `PROJECT.md` §8 asks for in Phase 0 |
+| 2026-12-01 | `docs/dev/git-and-collaboration.md` | changed | `DEV-GIT-02` now names `develop` as the integration branch; `main` holds what is released |
 | 2026-12-01 | `docs/numbered-dsl.md` | created | Placeholder for the numbered-notation DSL, with the questions the specification has to settle |
 | 2026-12-01 | `docs/omr-evaluation.md` | created | Placeholder for the engine bake-off, with what it has to measure |
 | 2026-12-01 | `docs/CHANGELOG.md` | created | This file |
