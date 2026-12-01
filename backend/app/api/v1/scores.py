@@ -4,10 +4,12 @@ Every route declares a response model, and the DTOs live in the module that
 uses them (DEV-API-05).
 """
 
+import asyncio
 from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, field_serializer
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,6 +19,7 @@ from app.core.format import to_utc_iso
 from app.core.types import ScoreView
 from app.db.session import get_db_session
 from app.range.analysis import INSTRUMENT_RANGES, analyse_range, suggest_key
+from app.services import exports
 from app.services import scores as service
 from app.transpose.pitch import transpose_musicxml
 
@@ -153,6 +156,12 @@ class NumberedScoreOut(BaseModel):
     fifths: int
     time_signature: str
     measures: list[NumberedMeasureOut]
+
+
+class ExportIn(BaseModel):
+    """The export format that is asked for."""
+
+    format: Literal["musicxml", "midi", "pdf", "png"]
 
 
 class RangeSuggestionOut(BaseModel):
@@ -306,6 +315,22 @@ async def get_numbered_score(
             )
             for measure in numbered.measures
         ],
+    )
+
+
+@router.post("/{score_id}/export")
+async def export_score(
+    score_id: str,
+    body: ExportIn,
+    session: AsyncSession = Depends(get_db_session),
+) -> FileResponse:
+    """Export a score, and send the file."""
+    score = await service.get_score(session, score_id)
+    path = await asyncio.to_thread(exports.export_score, score.id, score.musicxml, body.format)
+    return FileResponse(
+        path,
+        media_type=exports.media_type_of(body.format),
+        filename=f"{score.id}{path.suffix}",
     )
 
 
