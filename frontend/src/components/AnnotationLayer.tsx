@@ -5,12 +5,15 @@ import { useState } from "react";
 
 import type { AnnotationOut } from "../api/schema";
 import type { CoordinateAdapter } from "../adapters/types";
+import type { MeasureMap } from "../adapters/measures";
+import { measureOf } from "../adapters/measures";
 
 const TYPES = ["text", "highlight", "fingering", "dynamic"] as const;
 type AnnotationType = (typeof TYPES)[number];
 
 interface Props {
   adapter: CoordinateAdapter | null;
+  measures: MeasureMap;
   annotations: AnnotationOut[];
   isActive: boolean;
   onAdd: (annotation: {
@@ -27,7 +30,7 @@ interface Props {
  * Nothing here computes a position: the adapter is the only place that knows
  * where a note is (DEV-UI-14).
  */
-export function AnnotationLayer({ adapter, annotations, isActive, onAdd }: Props) {
+export function AnnotationLayer({ adapter, measures, annotations, isActive, onAdd }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [type, setType] = useState<AnnotationType>("text");
   const [content, setContent] = useState("");
@@ -38,7 +41,7 @@ export function AnnotationLayer({ adapter, annotations, isActive, onAdd }: Props
     if (!selected) {
       return;
     }
-    onAdd({ measureId: measureOf(selected), noteId: selected, type, content });
+    onAdd({ measureId: measureOf(selected, measures), noteId: selected, type, content });
     setSelected(null);
     setContent("");
   }
@@ -145,10 +148,4 @@ export function AnnotationLayer({ adapter, annotations, isActive, onAdd }: Props
       )}
     </Box>
   );
-}
-
-/** The measure a note belongs to, from its id. */
-function measureOf(noteId: string): string {
-  const match = /m(\d+)/.exec(noteId);
-  return match ? `m${match[1]}` : "m0";
 }
