@@ -1,6 +1,6 @@
 /** The hooks that fetch from the API. One shape for all of them (DEV-UI-11). */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { NumberedScoreOut, Page_ScoreOut_, ScoreDetailOut } from "../api/schema";
 import { fetchNumberedScore, fetchScore, fetchScores } from "../services/api";
@@ -27,10 +27,14 @@ interface Result<T> {
  */
 function useRequest<T>(key: string, run: () => Promise<T>): RequestState<T> {
   const [result, setResult] = useState<Result<T> | null>(null);
+  const runRef = useRef(run);
+  useEffect(() => {
+    runRef.current = run;
+  }, [run]);
 
   useEffect(() => {
     let current = true;
-    run()
+    runRef.current()
       .then((data) => {
         if (current) {
           setResult({ key, data, error: null });
@@ -48,7 +52,7 @@ function useRequest<T>(key: string, run: () => Promise<T>): RequestState<T> {
     return () => {
       current = false;
     };
-  }, [key, run]);
+  }, [key]);
 
   const isCurrent = result?.key === key;
   return {
