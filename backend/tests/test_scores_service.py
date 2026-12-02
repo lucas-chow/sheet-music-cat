@@ -6,6 +6,13 @@ from app.core.errors import NotFoundError
 from app.core.types import Notation, ScoreView
 from app.services import scores as service
 
+MUSICXML_WITH_TWO_MEASURES = """<score-partwise version="4.0"><part-list/>
+  <part id="P1"><measure number="1"/><measure number="2"/></part></score-partwise>"""
+
+MUSICXML_WITH_THREE_MEASURES = """<score-partwise version="4.0"><part-list/>
+  <part id="P1"><measure number="1"/><measure number="2"/><measure number="3"/></part>
+</score-partwise>"""
+
 
 async def test_create_and_fetch_a_score(db_session: AsyncSession) -> None:
     score = await service.create_score(
@@ -57,6 +64,18 @@ async def test_the_library_pages(db_session: AsyncSession) -> None:
     listed, total = await service.list_scores(db_session, page=2, page_size=2)
     assert total == 5
     assert len(listed) == 2
+
+
+async def test_the_measure_count_follows_the_musicxml(db_session: AsyncSession) -> None:
+    score = await service.create_score(
+        db_session, notation=Notation.STAFF, musicxml=MUSICXML_WITH_TWO_MEASURES
+    )
+    await db_session.commit()
+    assert score.measure_count == 2
+
+    await service.save_musicxml(db_session, score, MUSICXML_WITH_THREE_MEASURES)
+    await db_session.commit()
+    assert score.measure_count == 3
 
 
 async def test_view_settings_do_not_touch_the_musicxml(db_session: AsyncSession) -> None:

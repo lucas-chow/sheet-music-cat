@@ -58,6 +58,7 @@ async def create_score(
         title=title,
         notation=notation.value,
         musicxml=musicxml,
+        measure_count=count_measures(musicxml),
         source_filename=source_filename,
         content_hash=file_hash,
         view=ScoreView.STAFF.value,
@@ -99,7 +100,21 @@ async def list_scores(
 async def save_musicxml(session: AsyncSession, score: Score, musicxml: str) -> None:
     """Save the corrected MusicXML (the second layer of PRJ-MUS-06)."""
     score.musicxml = musicxml
+    score.measure_count = count_measures(musicxml)
     await session.flush()
+
+
+def count_measures(musicxml: str) -> int:
+    """How many measures a score holds."""
+    from xml.etree import ElementTree
+
+    if not musicxml:
+        return 0
+    try:
+        root = ElementTree.fromstring(musicxml)
+    except ElementTree.ParseError:
+        return 0
+    return len(root.findall(".//measure"))
 
 
 async def save_view_settings(
