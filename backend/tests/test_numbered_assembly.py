@@ -2,8 +2,8 @@
 
 from fractions import Fraction
 
-from app.omr_jianpu.assemble import assemble
-from app.omr_jianpu.detect import Symbol
+from app.omr_numbered.assemble import assemble
+from app.omr_numbered.detect import Symbol
 
 
 def _digit(text: str, x: int, y: int = 100, width: int = 20, height: int = 30) -> Symbol:

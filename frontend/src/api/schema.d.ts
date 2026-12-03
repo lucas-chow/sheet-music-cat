@@ -32,6 +32,10 @@ export interface Body_upload_score_api_v1_scores_upload_post {
   notation?: Notation;
 }
 
+export interface Body_upload_track_api_v1_scores__score_id__track_post {
+  file: string;
+}
+
 export interface ExportIn {
   format: 'musicxml' | 'midi' | 'pdf' | 'png';
 }
@@ -166,6 +170,13 @@ export interface ScoreOut {
   transposition: number;
   updated_at: string;
   view: 'staff' | 'numbered' | 'side_by_side';
+}
+
+export interface TrackOut {
+  content_type: string;
+  filename: string;
+  score_id: string;
+  size_bytes: number;
 }
 
 export interface ValidationError {

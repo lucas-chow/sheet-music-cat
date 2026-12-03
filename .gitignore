@@ -236,6 +236,10 @@ __marimo__/
 frontend/node_modules/
 frontend/dist/
 
+# What the end-to-end suite leaves behind when a test fails.
+frontend/test-results/
+frontend/playwright-report/
+
 # Export artefacts written by a job (DEV-SEC-10).
 /data/exports/
 

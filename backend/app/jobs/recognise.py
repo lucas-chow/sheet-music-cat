@@ -17,8 +17,8 @@ from app.core.types import JobStage, JobStatus, Notation
 from app.db.session import session_factory
 from app.grammar.checks import check_score
 from app.ingest.pipeline import prepare_score
-from app.omr_jianpu.assemble import assemble
-from app.omr_jianpu.detect import OnnxDetector
+from app.omr_numbered.assemble import assemble
+from app.omr_numbered.detect import OnnxDetector
 from app.omr_staff import engines
 from app.services import scores as service
 

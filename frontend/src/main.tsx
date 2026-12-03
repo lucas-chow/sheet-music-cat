@@ -4,7 +4,9 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
 import { App } from "./App";
+import { I18nProvider } from "./contexts/I18nContext";
 import { theme } from "./theme";
+import "./index.css";
 
 const container = document.getElementById("root");
 if (!container) {
@@ -13,11 +15,13 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <ThemeProvider theme={theme}>
+    <ThemeProvider theme={theme} defaultMode="light">
       <CssBaseline />
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <I18nProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </I18nProvider>
     </ThemeProvider>
-  </StrictMode>
+  </StrictMode>,
 );

@@ -24,9 +24,12 @@ logs: ## Follow the stack logs
 	$(COMPOSE) logs -f
 
 .PHONY: check
-check: ## ruff lint + format check + compile (backend)
+check: ## ruff lint + format check + compile (backend), then the validation suite
 	$(COMPOSE) build api
 	$(COMPOSE) run --rm api sh -c "ruff check . && ruff format --check . && python -m compileall -q app"
+	$(MAKE) frontend-check
+	$(MAKE) test
+	$(MAKE) e2e
 
 .PHONY: test
 test: ## The backend test suite
@@ -42,6 +45,12 @@ frontend-check: ## oxlint + tsc (frontend)
 frontend-test: ## The frontend test suite
 	$(COMPOSE) build web-tools
 	$(COMPOSE) run --rm web-tools pnpm test
+
+.PHONY: e2e
+e2e: ## The end-to-end suite, on a stack of its own
+	$(COMPOSE) build e2e api-e2e web-e2e
+	$(COMPOSE) --profile tools up -d api-e2e web-e2e
+	$(COMPOSE) --profile tools run --rm e2e
 
 .PHONY: migrate
 migrate: ## Apply pending migrations

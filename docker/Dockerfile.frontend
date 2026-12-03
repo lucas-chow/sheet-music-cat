@@ -33,3 +33,15 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]
+
+
+# The end-to-end stage: the sources and the browser, so the suite runs against
+# a real engine (DEV-TEST-08). The browser is installed in the image rather
+# than at run time, so the suite needs no network.
+FROM build AS e2e
+
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+
+RUN pnpm exec playwright install --with-deps chromium
+
+CMD ["pnpm", "e2e"]

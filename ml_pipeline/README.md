@@ -24,8 +24,9 @@ what went *into* the renderer — never a re-read of the rendered image
 ([DEV-ML-02](../docs/dev/ml-pipeline.md)).
 
 The renderer is the LilyPond numbered-notation preprocessor; it is not part of
-the repository, and the generator says so when it is missing rather than
-writing an empty page.
+the repository, so its executable comes from the setting
+`SMC_NUMBERED_RENDERER`. Without it the generator writes the labels and the
+sources and says that it could not render, rather than writing an empty page.
 
 ## Augmenting it
 

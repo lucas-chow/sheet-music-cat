@@ -23,6 +23,7 @@ from app.core.errors import NotFoundError
 from app.core.format import to_utc_iso
 from app.core.instruments import instrument_of
 from app.core.keys import key_name
+from app.core.origin import require_same_origin
 from app.core.types import ScoreView
 from app.db.session import get_db_session
 from app.range.analysis import INSTRUMENT_RANGES, analyse_range, suggest_key
@@ -249,7 +250,11 @@ async def get_score(
     return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=score.musicxml)
 
 
-@router.put("/{score_id}", response_model=ScoreDetailOut)
+@router.put(
+    "/{score_id}",
+    response_model=ScoreDetailOut,
+    dependencies=[Depends(require_same_origin)],
+)
 async def save_score(
     score_id: str,
     body: MusicXmlIn,
@@ -261,7 +266,11 @@ async def save_score(
     return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=score.musicxml)
 
 
-@router.put("/{score_id}/view", response_model=ScoreOut)
+@router.put(
+    "/{score_id}/view",
+    response_model=ScoreOut,
+    dependencies=[Depends(require_same_origin)],
+)
 async def save_view_settings(
     score_id: str,
     body: ViewSettingsIn,
@@ -280,7 +289,11 @@ async def save_view_settings(
     return _to_out(score)
 
 
-@router.post("/{score_id}/transpose", response_model=ScoreDetailOut)
+@router.post(
+    "/{score_id}/transpose",
+    response_model=ScoreDetailOut,
+    dependencies=[Depends(require_same_origin)],
+)
 async def transpose_score(
     score_id: str,
     body: ViewSettingsIn,
@@ -334,7 +347,11 @@ async def get_ocr_result(
     return OcrResultOut(score_id=score_id, notes=notes, warnings=payload.get("warnings", []))
 
 
-@router.post("/{score_id}/key", response_model=ScoreDetailOut)
+@router.post(
+    "/{score_id}/key",
+    response_model=ScoreDetailOut,
+    dependencies=[Depends(require_same_origin)],
+)
 async def change_key(
     score_id: str,
     body: KeyIn,
@@ -348,7 +365,11 @@ async def change_key(
     return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=moved)
 
 
-@router.post("/{score_id}/instrument", response_model=ScoreDetailOut)
+@router.post(
+    "/{score_id}/instrument",
+    response_model=ScoreDetailOut,
+    dependencies=[Depends(require_same_origin)],
+)
 async def set_instrument(
     score_id: str,
     body: InstrumentIn,
@@ -373,7 +394,12 @@ async def get_sounding_pitch(
     return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=sounding)
 
 
-@router.post("/{score_id}/notes", response_model=ScoreDetailOut, status_code=201)
+@router.post(
+    "/{score_id}/notes",
+    response_model=ScoreDetailOut,
+    status_code=201,
+    dependencies=[Depends(require_same_origin)],
+)
 async def add_note(
     score_id: str,
     body: NoteIn,
@@ -394,7 +420,11 @@ async def add_note(
     return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=moved)
 
 
-@router.patch("/{score_id}/notes/{note_id}", response_model=ScoreDetailOut)
+@router.patch(
+    "/{score_id}/notes/{note_id}",
+    response_model=ScoreDetailOut,
+    dependencies=[Depends(require_same_origin)],
+)
 async def update_note(
     score_id: str,
     note_id: str,
@@ -416,7 +446,11 @@ async def update_note(
     return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=moved)
 
 
-@router.delete("/{score_id}/notes/{note_id}", response_model=ScoreDetailOut)
+@router.delete(
+    "/{score_id}/notes/{note_id}",
+    response_model=ScoreDetailOut,
+    dependencies=[Depends(require_same_origin)],
+)
 async def delete_note(
     score_id: str,
     note_id: str,
@@ -462,7 +496,7 @@ async def get_numbered_score(
     )
 
 
-@router.post("/{score_id}/export")
+@router.post("/{score_id}/export", dependencies=[Depends(require_same_origin)])
 async def export_score(
     score_id: str,
     body: ExportIn,
@@ -524,7 +558,12 @@ async def list_annotations(
     ]
 
 
-@router.post("/{score_id}/annotations", response_model=AnnotationOut, status_code=201)
+@router.post(
+    "/{score_id}/annotations",
+    response_model=AnnotationOut,
+    status_code=201,
+    dependencies=[Depends(require_same_origin)],
+)
 async def create_annotation(
     score_id: str,
     body: AnnotationIn,
@@ -556,7 +595,11 @@ async def create_annotation(
     )
 
 
-@router.delete("/{score_id}/annotations/{annotation_id}", status_code=204)
+@router.delete(
+    "/{score_id}/annotations/{annotation_id}",
+    status_code=204,
+    dependencies=[Depends(require_same_origin)],
+)
 async def delete_annotation(
     score_id: str,
     annotation_id: str,
@@ -588,7 +631,11 @@ async def list_lyrics(
     ]
 
 
-@router.put("/{score_id}/lyrics", response_model=list[LyricOut])
+@router.put(
+    "/{score_id}/lyrics",
+    response_model=list[LyricOut],
+    dependencies=[Depends(require_same_origin)],
+)
 async def save_lyrics(
     score_id: str,
     body: LyricsIn,

@@ -9,6 +9,7 @@ player (F13).
 from xml.etree import ElementTree
 
 from app.core.chords import parse_chord, transpose_chord
+from app.core.musicxml import parse_musicxml
 from app.core.pitch import Pitch, spell
 
 #: The chord elements of a MusicXML document.
@@ -16,16 +17,26 @@ HARMONY_TAGS = ("root", "bass")
 
 
 def change_key(musicxml: str, fifths: int, preference: str = "auto") -> str:
-    """Move a score into a new key, respelling the notes."""
-    root = ElementTree.fromstring(musicxml)
+    """Move a score into a new key, respelling the notes.
+
+    A score with no music yet is left as it is.
+    """
+    root = parse_musicxml(musicxml)
+    if root is None:
+        return musicxml
     _rewrite_fifths(root, fifths)
     _respell(root, fifths, preference)
     return ElementTree.tostring(root, encoding="unicode")
 
 
 def transpose_chords(musicxml: str, semitones: int, fifths: int) -> str:
-    """Move the chord symbols of a score by the given number of semitones."""
-    root = ElementTree.fromstring(musicxml)
+    """Move the chord symbols of a score by the given number of semitones.
+
+    A score with no music yet is left as it is.
+    """
+    root = parse_musicxml(musicxml)
+    if root is None:
+        return musicxml
     for harmony in root.findall(".//harmony"):
         symbol = _symbol_of(harmony)
         if not symbol:

@@ -108,3 +108,11 @@ Keyboard use, focus, reflow and screen-reader names need a human.
 `ml_pipeline/evaluate` reports the measure accuracy and the note accuracy over the real sample
 set, and the numbers go into the model's metrics file ([DEV-ML-08](ml-pipeline.md)). A model
 without a recorded measurement does not ship.
+
+### DEV-TEST-17 — MUST: The end-to-end suite runs on a stack of its own
+
+The suite drives a real browser against a real API and a real web server. It runs on a
+stack of its own — `api-e2e`, `web-e2e` and `e2e` in `docker/compose.yaml` — with a database
+of its own, so the scores it imports never reach the developer's library (DEV-TEST-04).
+
+`make check` runs it, so the definition of done covers the interface as well as the code.

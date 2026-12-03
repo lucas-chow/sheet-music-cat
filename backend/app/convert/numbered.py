@@ -11,6 +11,7 @@ from fractions import Fraction
 from xml.etree import ElementTree
 
 from app.core.duration import xml_type
+from app.core.musicxml import parse_musicxml
 from app.core.pitch import Pitch, degree_pitch
 
 #: The divisions used in the generated MusicXML: a sixteenth is one division.
@@ -202,8 +203,13 @@ def _degree_of(pitch: Pitch, fifths: int) -> tuple[int, int, str | None]:
 
 
 def musicxml_to_numbered(musicxml: str) -> NumberedScore:
-    """Convert MusicXML into the numbered notation (PRJ-MUS-04)."""
-    root = ElementTree.fromstring(musicxml)
+    """Convert MusicXML into the numbered notation (PRJ-MUS-04).
+
+    A score with no music yet has no measures.
+    """
+    root = parse_musicxml(musicxml)
+    if root is None:
+        return NumberedScore()
     fifths = _fifths_of(root)
     score = NumberedScore(fifths=fifths, time_signature=_time_signature_of(root))
     divisions = int(root.findtext(".//divisions", "1"))
