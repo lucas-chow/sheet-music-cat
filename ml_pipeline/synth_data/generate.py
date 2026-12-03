@@ -6,6 +6,7 @@ rendered image (DEV-ML-02).
 """
 
 import json
+import os
 import random
 import subprocess
 from dataclasses import asdict, dataclass
@@ -16,6 +17,11 @@ DEGREES = [1, 2, 3, 4, 5, 6, 7]
 
 #: The durations a note may have, in quarter notes.
 DURATIONS = [1, 0.5, 0.25]
+
+#: The executable that renders a source into an image. It is the LilyPond
+#: numbered-notation preprocessor; it is not part of the repository, so its
+#: name comes from the environment (DEV-ML-02).
+NUMBERED_RENDERER_EXECUTABLE = os.environ.get("SMC_NUMBERED_RENDERER", "")
 
 
 @dataclass(frozen=True)
@@ -108,7 +114,7 @@ def write_dataset(target: Path, count: int, seed: int = 0) -> list[Path]:
         label_path = labels / f"{sample.name}.json"
         label_path.write_text(json.dumps(sample.label(), indent=2))
         written.append(label_path)
-        source_path = sources / f"{sample.name}.jianpu"
+        source_path = sources / f"{sample.name}.numbered"
         source_path.write_text(_source_of(sample))
     return written
 
@@ -123,12 +129,13 @@ def _source_of(sample: Sample) -> str:
 def render(source: Path, target: Path) -> bool:
     """Render a source with the LilyPond numbered-notation preprocessor.
 
-    The tool is not part of the repository; the function says so when it is
-    missing rather than writing an empty page.
+    The preprocessor is not part of the repository: its executable comes from
+    the setting `SMC_NUMBERED_RENDERER`. Without it the function says so by
+    returning False, rather than writing an empty page.
     """
     import shutil
 
-    executable = shutil.which("jianpu-ly")
+    executable = shutil.which(NUMBERED_RENDERER_EXECUTABLE)
     if executable is None:
         return False
     target.parent.mkdir(parents=True, exist_ok=True)

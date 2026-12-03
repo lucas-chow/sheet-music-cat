@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.jobs import JobOut, job_out
 from app.core.errors import ApiError, ErrorCode
+from app.core.origin import require_same_origin
 from app.core.types import JobStage, JobStatus, Notation
 from app.db.session import get_db_session
 from app.jobs.recognise import run_recognition
@@ -23,7 +24,12 @@ router = APIRouter(prefix="/scores", tags=["uploads"])
 IMPORT_SUFFIXES = {".musicxml", ".xml", ".mid", ".midi"}
 
 
-@router.post("/upload", response_model=JobOut, status_code=201)
+@router.post(
+    "/upload",
+    response_model=JobOut,
+    status_code=201,
+    dependencies=[Depends(require_same_origin)],
+)
 async def upload_score(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
@@ -53,7 +59,12 @@ async def upload_score(
     return job_out(job)
 
 
-@router.post("/import", response_model=JobOut, status_code=201)
+@router.post(
+    "/import",
+    response_model=JobOut,
+    status_code=201,
+    dependencies=[Depends(require_same_origin)],
+)
 async def import_score(
     file: UploadFile = File(...),
     session: AsyncSession = Depends(get_db_session),

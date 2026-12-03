@@ -54,7 +54,7 @@ def test_the_dataset_is_written_with_its_sources(tmp_path: Path) -> None:
     for label_path in written:
         payload = json.loads(label_path.read_text())
         assert payload["symbols"]
-        source = label_path.parent.parent / "sources" / f"{payload['name']}.jianpu"
+        source = label_path.parent.parent / "sources" / f"{payload['name']}.numbered"
         assert source.exists()
 
 

@@ -173,6 +173,20 @@
         "title": "Body_upload_score_api_v1_scores_upload_post",
         "type": "object"
       },
+      "Body_upload_track_api_v1_scores__score_id__track_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_track_api_v1_scores__score_id__track_post",
+        "type": "object"
+      },
       "ExportIn": {
         "description": "The export format that is asked for.",
         "properties": {
@@ -918,6 +932,35 @@
           "updated_at"
         ],
         "title": "ScoreOut",
+        "type": "object"
+      },
+      "TrackOut": {
+        "description": "The background track of a score.",
+        "properties": {
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "score_id": {
+            "title": "Score Id",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "score_id",
+          "filename",
+          "content_type",
+          "size_bytes"
+        ],
+        "title": "TrackOut",
         "type": "object"
       },
       "ValidationError": {
@@ -2115,6 +2158,175 @@
         "summary": "Get Sounding Pitch",
         "tags": [
           "scores"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}/track": {
+      "delete": {
+        "description": "Remove the background track of a score.",
+        "operationId": "delete_track_api_v1_scores__score_id__track_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Track",
+        "tags": [
+          "tracks"
+        ]
+      },
+      "get": {
+        "description": "What is known about the background track of a score.",
+        "operationId": "get_track_api_v1_scores__score_id__track_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Track",
+        "tags": [
+          "tracks"
+        ]
+      },
+      "post": {
+        "description": "Upload the background track of a score, replacing the one it had.",
+        "operationId": "upload_track_api_v1_scores__score_id__track_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_track_api_v1_scores__score_id__track_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Track",
+        "tags": [
+          "tracks"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}/track/audio": {
+      "get": {
+        "description": "The background track of a score, as a stream.",
+        "operationId": "get_track_audio_api_v1_scores__score_id__track_audio_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Track Audio",
+        "tags": [
+          "tracks"
         ]
       }
     },

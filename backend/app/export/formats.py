@@ -53,6 +53,8 @@ def export_midi(musicxml: str, target: Path) -> Path:
     """Write the score as MIDI."""
     from music21 import converter
 
+    if not musicxml.strip():
+        raise ApiError(422, "The score has no music to export yet", ErrorCode.VALIDATION_ERROR)
     parsed = converter.parse(musicxml, format="musicxml")
     parsed.write("midi", fp=str(target))
     return target

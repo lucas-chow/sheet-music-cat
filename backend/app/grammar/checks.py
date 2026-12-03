@@ -10,9 +10,10 @@ correction interface has to point at the note.
 """
 
 from dataclasses import dataclass
-from xml.etree import ElementTree
 
 from music21 import converter, stream
+
+from app.core.musicxml import parse_musicxml
 
 
 @dataclass(frozen=True)
@@ -77,7 +78,9 @@ def check_measure_beats(musicxml: str) -> list[Issue]:
 
 def _pitches_in_order(musicxml: str) -> list[tuple[str | None, int]]:
     """Every pitched note of a score, in document order, with its id."""
-    root = ElementTree.fromstring(musicxml)
+    root = parse_musicxml(musicxml)
+    if root is None:
+        return []
     found: list[tuple[str | None, int]] = []
     for element in root.findall(".//note"):
         pitch = element.find("pitch")

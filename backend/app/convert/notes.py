@@ -8,6 +8,7 @@ from fractions import Fraction
 from xml.etree import ElementTree
 
 from app.core.duration import xml_type
+from app.core.musicxml import parse_musicxml
 
 
 def _note_of(root: ElementTree.Element, note_id: str) -> ElementTree.Element | None:
@@ -44,7 +45,9 @@ def update_note(
     dots: int | None = None,
 ) -> str:
     """Change a note, and return the new score."""
-    root = ElementTree.fromstring(musicxml)
+    root = parse_musicxml(musicxml)
+    if root is None:
+        return musicxml
     note = _note_of(root, note_id)
     measure = _measure_of(root, note_id)
     if note is None or measure is None:
@@ -112,7 +115,9 @@ def add_note(
     after_note_id: str | None = None,
 ) -> str:
     """Add a note to a measure, and return the new score."""
-    root = ElementTree.fromstring(musicxml)
+    root = parse_musicxml(musicxml)
+    if root is None:
+        return musicxml
     measure = _find_measure(root, measure_number)
     if measure is None:
         return musicxml
@@ -135,7 +140,9 @@ def add_note(
 
 def delete_note(musicxml: str, note_id: str) -> str:
     """Remove a note, and return the new score."""
-    root = ElementTree.fromstring(musicxml)
+    root = parse_musicxml(musicxml)
+    if root is None:
+        return musicxml
     note = _note_of(root, note_id)
     if note is None:
         return musicxml

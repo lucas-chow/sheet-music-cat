@@ -8,6 +8,7 @@ annotations stay where they were (PRJ-MUS-03, PRJ-MUS-05).
 from xml.etree import ElementTree
 
 from app.core.keys import transpose_fifths
+from app.core.musicxml import parse_musicxml
 from app.core.pitch import Pitch, transpose_pitch
 from app.transpose.key import transpose_chords
 
@@ -67,8 +68,13 @@ def _update_accidental(note: ElementTree.Element, alter: int) -> None:
 
 
 def transpose_musicxml(musicxml: str, semitones: int, preference: str = "auto") -> str:
-    """Transpose a MusicXML document by the given number of semitones."""
-    root = ElementTree.fromstring(musicxml)
+    """Transpose a MusicXML document by the given number of semitones.
+
+    A score with no music yet is left as it is.
+    """
+    root = parse_musicxml(musicxml)
+    if root is None:
+        return musicxml
     fifths_element = root.find(".//key/fifths")
     fifths = int(fifths_element.text) if fifths_element is not None and fifths_element.text else 0
     new_fifths = transpose_fifths(fifths, semitones)

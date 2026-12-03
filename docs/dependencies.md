@@ -62,8 +62,11 @@ renders pages but does not expose vector paths — the path the numbered-notatio
 | @testing-library/react | 16.3.3 | MIT | current |
 | @testing-library/jest-dom | 8.0.0 | MIT | current |
 | jsdom | 31.0.1 | MIT | **maintenance mode** |
+| axe-core | 4.14.0 | MPL-2.0 | current; the accessibility checks of the end-to-end suite |
 | oxlint | 1.95.0 | MIT | current; one release behind the newest — see the note below |
 | verovio | 6.4.1 | LGPL-3.0 | current; the staff renderer |
+| @fortawesome/free-solid-svg-icons | 7.3.1 | CC-BY-4.0 (icons), MIT (code) | current; the icon set — the paths are bundled into the build, so no host is contacted at run time (DEV-UI-19) |
+| @playwright/test | 1.60.0 | Apache-2.0 | current; the end-to-end suite |
 | tone | 15.1.22 | MIT | current, slow-moving |
 | @tonejs/midi | 2.0.28 | MIT | current |
 

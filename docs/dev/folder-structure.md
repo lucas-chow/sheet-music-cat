@@ -28,12 +28,16 @@ docs/
 frontend/
   package.json
   pnpm-lock.yaml
+  playwright.config.ts           # the end-to-end suite's configuration
+  e2e/                          # the end-to-end suite, in a browser
   src/
     api/                         # generated schema.d.ts — never hand-edited
     adapters/                    # dual-view coordinate adapter (note ID → screen position)
     components/                  # reusable UI components and chrome
-    contexts/                    # React contexts (score, view mode, practice)
+    contexts/                    # React contexts (the language, the score, the view mode)
     pages/                       # route pages and their page-specific parts
+      library/                   # the score library
+      score/                     # the score page: the score, the player, the tools
     services/                    # the API client
     store/                       # score state
     types/                       # shared TypeScript types

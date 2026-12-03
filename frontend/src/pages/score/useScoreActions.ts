@@ -1,0 +1,206 @@
+/**
+ * The actions of the score page.
+ *
+ * Every write the user can make on a score goes through here, so the page
+ * itself only holds what it draws (DEV-GEN-05).
+ */
+
+import { useCallback, useState } from "react";
+
+import type { AnnotationOut, LyricOut, ScoreDetailOut } from "../../api/schema";
+import {
+  addAnnotation,
+  changeScoreKey,
+  deleteTrack,
+  downloadScoreExport,
+  saveLyrics,
+  saveScore,
+  setScoreInstrument,
+  trackAudioUrl,
+  transposeScore,
+  uploadTrack,
+} from "../../services/api";
+import { useHistory } from "../../store/useHistory";
+
+interface Options {
+  /** The score being edited. */
+  scoreId: string | undefined;
+  /** The lyrics as they are on the screen. */
+  lyrics: LyricOut[];
+  /** The lyrics changed on the screen. */
+  onLyricsChange: (lyrics: LyricOut[]) => void;
+  /** The score was written back to the server. */
+  onScoreChange: (score: ScoreDetailOut) => void;
+  /** The annotations were written to the server. */
+  onAnnotationAdded: (annotation: AnnotationOut) => void;
+  /** The background track changed. */
+  onTrackChange: (track: { name: string; url: string } | null) => void;
+  /** Something went wrong. */
+  onError: (message: string) => void;
+}
+
+/** What the score page can do to the score. */
+export type ScoreActions = ReturnType<typeof useScoreActions>;
+
+/** What the score page can do to the score. */
+export function useScoreActions(options: Options) {
+  const {
+    scoreId,
+    lyrics,
+    onLyricsChange,
+    onScoreChange,
+    onAnnotationAdded,
+    onTrackChange,
+    onError,
+  } = options;
+  const history = useHistory(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const restore = useCallback(
+    async (step: () => void) => {
+      step();
+      const snapshot = history.current;
+      if (!snapshot || !scoreId) {
+        return;
+      }
+      setIsSaving(true);
+      try {
+        const saved = await saveScore(scoreId, snapshot.musicxml);
+        onScoreChange(saved);
+      } finally {
+        setIsSaving(false);
+      }
+    },
+    [history, onScoreChange, scoreId],
+  );
+
+  const addLyricAnnotation = useCallback(
+    async (annotation: {
+      measureId: string;
+      noteId: string;
+      type: string;
+      content: string;
+    }) => {
+      if (!scoreId) {
+        return;
+      }
+      const created = await addAnnotation(scoreId, {
+        measure_id: annotation.measureId,
+        note_id: annotation.noteId,
+        type: annotation.type,
+        content: annotation.content,
+      });
+      onAnnotationAdded(created);
+    },
+    [onAnnotationAdded, scoreId],
+  );
+
+  const saveScoreLyrics = useCallback(async () => {
+    if (!scoreId) {
+      return;
+    }
+    const saved = await saveLyrics(
+      scoreId,
+      lyrics.map((line) => ({
+        verse: line.verse,
+        text: line.text,
+        note_id: line.note_id,
+        position: line.position,
+      })),
+    );
+    onLyricsChange(saved);
+  }, [lyrics, onLyricsChange, scoreId]);
+
+  const uploadBackground = useCallback(
+    async (file: File) => {
+      if (!scoreId) {
+        return;
+      }
+      try {
+        const uploaded = await uploadTrack(scoreId, file);
+        onTrackChange({ name: uploaded.filename, url: trackAudioUrl(scoreId) });
+      } catch (reason) {
+        onError(reason instanceof Error ? reason.message : String(reason));
+      }
+    },
+    [onError, onTrackChange, scoreId],
+  );
+
+  const removeBackground = useCallback(async () => {
+    if (!scoreId) {
+      return;
+    }
+    try {
+      await deleteTrack(scoreId);
+      onTrackChange(null);
+    } catch (reason) {
+      onError(reason instanceof Error ? reason.message : String(reason));
+    }
+  }, [onError, onTrackChange, scoreId]);
+
+  const exportMusicXml = useCallback(async () => {
+    if (!scoreId) {
+      return;
+    }
+    try {
+      await downloadScoreExport(scoreId, "musicxml");
+    } catch (reason) {
+      onError(reason instanceof Error ? reason.message : String(reason));
+    }
+  }, [onError, scoreId]);
+
+  const transpose = useCallback(
+    async (semitones: number) => {
+      if (!scoreId) {
+        return;
+      }
+      onScoreChange(await transposeScore(scoreId, semitones));
+    },
+    [onScoreChange, scoreId],
+  );
+
+  const resetTransposition = useCallback(async () => {
+    if (!scoreId) {
+      return;
+    }
+    onScoreChange(await transposeScore(scoreId, 0));
+  }, [onScoreChange, scoreId]);
+
+  const pickKey = useCallback(
+    async (fifths: number) => {
+      if (!scoreId) {
+        return;
+      }
+      onScoreChange(await changeScoreKey(scoreId, fifths));
+    },
+    [onScoreChange, scoreId],
+  );
+
+  const selectInstrument = useCallback(
+    async (instrument: string) => {
+      if (!scoreId) {
+        return;
+      }
+      onScoreChange(await setScoreInstrument(scoreId, instrument));
+    },
+    [onScoreChange, scoreId],
+  );
+
+  return {
+    canUndo: history.canUndo,
+    canRedo: history.canRedo,
+    isSaving,
+    restore,
+    undo: () => void restore(history.undo),
+    redo: () => void restore(history.redo),
+    addAnnotation: addLyricAnnotation,
+    saveLyrics: saveScoreLyrics,
+    uploadBackground,
+    removeBackground,
+    exportMusicXml,
+    transpose,
+    resetTransposition,
+    pickKey,
+    selectInstrument,
+  };
+}

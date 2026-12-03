@@ -11,6 +11,7 @@ from xml.etree import ElementTree
 
 from app.core.instruments import Instrument, instrument_of
 from app.core.keys import transpose_fifths
+from app.core.musicxml import parse_musicxml
 from app.core.pitch import Pitch, spell
 
 #: The elements that follow the transpose inside the attributes.
@@ -18,8 +19,13 @@ AFTER_TRANSPOSE = ("directive", "measure-style")
 
 
 def set_instrument(musicxml: str, name: str) -> str:
-    """Write the transpose of an instrument into a score."""
-    root = ElementTree.fromstring(musicxml)
+    """Write the transpose of an instrument into a score.
+
+    A score with no music yet is left as it is.
+    """
+    root = parse_musicxml(musicxml)
+    if root is None:
+        return musicxml
     instrument = instrument_of(name)
     for attributes in root.findall(".//attributes"):
         for existing in attributes.findall("transpose"):
@@ -84,7 +90,9 @@ def _semitones(instrument: Instrument) -> int:
 
 def _fifths_of(musicxml: str) -> int:
     """The key signature of a score."""
-    root = ElementTree.fromstring(musicxml)
+    root = parse_musicxml(musicxml)
+    if root is None:
+        return 0
     element = root.find(".//key/fifths")
     return int(element.text) if element is not None and element.text else 0
 
@@ -93,8 +101,12 @@ def _move(musicxml: str, semitones: int, fifths: int) -> str:
     """Move every note by the given number of semitones, spelling it for the key.
 
     The key signature moves with the notes.
+
+    A score with no music yet is left as it is.
     """
-    root = ElementTree.fromstring(musicxml)
+    root = parse_musicxml(musicxml)
+    if root is None:
+        return musicxml
     for element in root.findall(".//key/fifths"):
         element.text = str(fifths)
     for element in root.findall(".//pitch"):
@@ -118,7 +130,9 @@ def _move(musicxml: str, semitones: int, fifths: int) -> str:
 
 def instrument_of_score(musicxml: str) -> str | None:
     """The instrument a score names, if it names one."""
-    root = ElementTree.fromstring(musicxml)
+    root = parse_musicxml(musicxml)
+    if root is None:
+        return None
     element = root.find(".//transpose")
     if element is None:
         return None

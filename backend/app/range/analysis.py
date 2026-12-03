@@ -5,8 +5,8 @@ corrected (the range suggestion in F8 depends on them).
 """
 
 from dataclasses import dataclass
-from xml.etree import ElementTree
 
+from app.core.musicxml import parse_musicxml
 from app.core.pitch import Pitch
 
 
@@ -32,7 +32,7 @@ INSTRUMENT_RANGES: dict[str, InstrumentRange] = {
     "flute": InstrumentRange("Flute", 60, 98),
 }
 
-#: The voice ranges, for the male and the female key of a jianpu header.
+#: The voice ranges, for the male and the female key of a score header.
 VOICE_RANGES: dict[str, InstrumentRange] = {
     "male": InstrumentRange("Male voice", 36, 69),
     "female": InstrumentRange("Female voice", 57, 84),
@@ -61,7 +61,9 @@ class ScoreRange:
 
 def analyse_range(musicxml: str) -> ScoreRange:
     """The lowest and the highest sounding pitch of a score."""
-    root = ElementTree.fromstring(musicxml)
+    root = parse_musicxml(musicxml)
+    if root is None:
+        return ScoreRange(lowest_midi=60, highest_midi=60)
     midi_notes: list[int] = []
     for element in root.findall(".//pitch"):
         step = element.findtext("step", "C")

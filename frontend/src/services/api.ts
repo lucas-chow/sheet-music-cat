@@ -16,6 +16,7 @@ import type {
   RangeSuggestionOut,
   ScoreDetailOut,
   ScoreOut,
+  TrackOut,
 } from "../api/schema";
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
@@ -224,6 +225,17 @@ export async function fetchScoreExport(scoreId: string, format: string): Promise
   return response.arrayBuffer();
 }
 
+/** Download an export of the score, under the name the browser gives it. */
+export async function downloadScoreExport(scoreId: string, format: string): Promise<void> {
+  const bytes = await fetchScoreExport(scoreId, format);
+  const url = URL.createObjectURL(new Blob([bytes]));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${scoreId}.${format === "musicxml" ? "musicxml" : format}`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 /** Change a note. */
 export async function updateNote(
   scoreId: string,
@@ -247,4 +259,33 @@ export async function deleteNote(
 /** The progress of a recognition run. */
 export async function fetchJob(jobId: string): Promise<JobOut> {
   return request<JobOut>(`/jobs/${jobId}`);
+}
+
+/** The background track of a score. */
+export async function fetchTrack(scoreId: string): Promise<TrackOut> {
+  return request<TrackOut>(`/scores/${scoreId}/track`);
+}
+
+/** The URL the background track of a score is streamed from. */
+export function trackAudioUrl(scoreId: string): string {
+  return `${API_BASE_URL}/scores/${scoreId}/track/audio`;
+}
+
+/** Upload the background track of a score. */
+export async function uploadTrack(scoreId: string, file: File): Promise<TrackOut> {
+  const form = new FormData();
+  form.append("file", file);
+  const response = await fetch(`${API_BASE_URL}/scores/${scoreId}/track`, {
+    method: "POST",
+    body: form,
+  });
+  if (!response.ok) {
+    throw await toApiError(response);
+  }
+  return (await response.json()) as TrackOut;
+}
+
+/** Remove the background track of a score. */
+export async function deleteTrack(scoreId: string): Promise<void> {
+  await request<void>(`/scores/${scoreId}/track`, { method: "DELETE" });
 }

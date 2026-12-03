@@ -61,3 +61,62 @@ services:
         - linux/arm64
     profiles:
       - tools
+
+  # The end-to-end stack. The API runs on a database of its own, so the
+  # suite never touches the developer's scores (DEV-TEST-04), and the web
+  # server in front of it serves the same application.
+  api-e2e:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+      platforms:
+        - linux/arm64
+    environment:
+      SMC_DATA_DIR: /app/data
+      SMC_DATABASE_PATH: /app/data/sheet_music.db
+      SMC_MODEL_DIR: /app/models
+      SMC_LOG_LEVEL: INFO
+    # The database lives in a memory filesystem, so the scores the suite
+    # imports are gone when it stops (DEV-TEST-04).
+    tmpfs:
+      - /app/data:mode=1777
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    profiles:
+      - tools
+
+  web-e2e:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+      target: serve
+      platforms:
+        - linux/arm64
+    depends_on:
+      api-e2e:
+        condition: service_healthy
+    volumes:
+      - ./nginx/e2e.conf:/etc/nginx/conf.d/default.conf:ro
+    profiles:
+      - tools
+
+  # The end-to-end suite: the sources and the browser. It runs against the
+  # web server above, so the browser only ever sees one origin.
+  e2e:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+      target: e2e
+      platforms:
+        - linux/arm64
+    depends_on:
+      - web-e2e
+    environment:
+      SMC_E2E_BASE_URL: http://web-e2e
+    profiles:
+      - tools
