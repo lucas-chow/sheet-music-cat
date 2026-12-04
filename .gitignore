@@ -245,3 +245,7 @@ frontend/playwright-report/
 
 # The codegraph index is a local tool artefact (DEV-TOOL-12).
 .codegraph/
+
+# macOS keeps putting these in the tree; they are not part of the project.
+.DS_Store
+**/.DS_Store
