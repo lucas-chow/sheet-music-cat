@@ -22,8 +22,11 @@ services:
         - linux/arm64
     # The schema is brought up to date before the API answers, so a fresh
     # checkout serves the same schema as the code (the e2e service does the
-    # same).
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    # same). The engine's weights are linked in first, so a missing weight is
+    # said at startup rather than in the middle of a recognition.
+    command: >-
+      sh -c "python -m app.omr_staff.weights && alembic upgrade head &&
+      uvicorn app.main:app --host 0.0.0.0 --port 8000"
     environment:
       SMC_DATA_DIR: ${SMC_DATA_DIR:-/app/data}
       SMC_DATABASE_PATH: ${SMC_DATABASE_PATH:-/app/data/sheet_music.db}

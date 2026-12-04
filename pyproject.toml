@@ -22,14 +22,24 @@ music = [
     "music21==10.5.2",
 ]
 # Image handling: PDF rendering and preprocessing.
+#
+# OpenCV is held at the 4.x line because the staff engine (homr) asks for
+# `opencv-python-headless<5`; one environment serves both, so there is one
+# OpenCV and one version to reason about.
 imaging = [
     "pymupdf==2.2",
-    "opencv-python-headless==5.1.0.95",
+    "opencv-python-headless==4.13.0.92",
 ]
 # Inference for the numbered-notation detector.
 inference = [
     "onnxruntime==1.32.0",
     "numpy==2.5.5",
+]
+# The staff-notation engine. homr is pure Python and runs on ONNX Runtime, so
+# no Java virtual machine is needed anywhere (the engine bake-off in
+# `docs/omr-evaluation.md`). The `cpu` extra pulls the CPU runtime of ONNX.
+omr = [
+    "homr[cpu]==0.7.1",
 ]
 
 [dependency-groups]

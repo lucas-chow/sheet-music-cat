@@ -57,6 +57,11 @@ migrate: ## Apply pending migrations
 	$(COMPOSE) build api
 	$(COMPOSE) run --rm api alembic upgrade head
 
+.PHONY: omr-models
+omr-models: ## Fetch the staff engine's model weights into models/
+	$(COMPOSE) build api
+	$(COMPOSE) run --rm api python -m app.omr_staff.weights --download
+
 .PHONY: revision
 revision: ## New migration: make revision m="describe change"
 	$(COMPOSE) build api
