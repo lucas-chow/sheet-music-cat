@@ -35,17 +35,33 @@ These sit in optional extras, so the backend image stays small until the phase t
 |---|---|---|---|---|
 | music21 | 10.5.2 | `music` | BSD-3-Clause | current; the grammar checker, the transposer and the chord parser |
 | pymupdf | 2.2 | `imaging` | **AGPL-3.0** or commercial | current; see the licence note below |
-| opencv-python-headless | 5.1.0.95 | `imaging` | Apache-2.0 | current; requires `numpy>=2` |
+| opencv-python-headless | 4.13.0.92 | `imaging` | Apache-2.0 | held at the 4.x line — the staff engine asks for `<5`, so one OpenCV serves both |
 | onnxruntime | 1.32.0 | `inference` | MIT | current; CPU runtime, `linux/arm64` wheels |
 | numpy | 2.5.5 | `inference` | BSD-3-Clause | current |
+| homr | 0.7.1 | `omr` | **AGPL-3.0** | current; the staff engine — pure Python on ONNX Runtime, no Java virtual machine |
 
 ### Licence note: PyMuPDF
 
-PyMuPDF is AGPL-3.0 or a commercial licence. Like Audiveris (`PROJECT.md` §8), this is acceptable
+PyMuPDF is AGPL-3.0 or a commercial licence. Like homr (`PROJECT.md` §8), this is acceptable
 for personal, local, unpublished use; it would need a different decision if the tool were ever
 offered as a service. The alternative is `pypdfium2` (Apache-2.0, PDFium), which reads and
 renders pages but does not expose vector paths — the path the numbered-notation route needs
 (§4.3 Route 0).
+
+### Licence note: homr
+
+homr is AGPL-3.0. The engine was chosen over Audiveris because it needs no Java virtual
+machine — it is pure Python and runs on ONNX Runtime, which keeps the image free of a JVM
+and makes `linux/arm64` a single pip install. The licence carries the same weight as
+PyMuPDF's for personal, local, unpublished use, and would need a different decision if the
+tool were ever offered as a service.
+
+### The engine's model weights
+
+homr reads its weights from its own installed package, so they are linked into place from
+the mounted `models/` folder (`backend/app/omr_staff/weights.py`) rather than baked into the
+image (DEV-TOOL-12). `make omr-models` fetches them once; the files carry the commit of the
+model they were trained on, so the names are read from the engine rather than written down.
 
 ## Frontend
 
