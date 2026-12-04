@@ -109,18 +109,21 @@ Update this table in the same change that bumps any of these.
 
 | Layer | Tool | Version | Notes |
 |---|---|---|---|
-| Backend language | Python | 3.12 | Native 3.12 type-hint syntax |
-| Backend framework | FastAPI | 0.115.x | |
-| Backend ORM | SQLAlchemy + aiosqlite | 2.0.x | async |
-| Backend theory | music21 | 9.x | Grammar checks, transposition, chords |
-| Backend images | OpenCV + PyMuPDF | | Preprocessing, PDF rendering |
-| Backend OCR | PaddleOCR | | Lyrics and titles |
-| Backend lint / test | Ruff / pytest | | |
-| DB migrations | Alembic | 1.16.x | |
-| Frontend build / lang | Vite / TypeScript | 8.x / ~6.0.x | |
-| Frontend UI | React / MUI + Emotion | 19.x / 9.x | |
-| Frontend score | Verovio (WASM) | | Staff SVG with stable note ids |
-| Frontend playback | Tone.js | | MIDI playback |
-| Frontend lint / pkg | oxlint / pnpm | 1.79.x / 10.x | |
-| Frontend test | Vitest + RTL | | |
-| Container base | `python:3.12-slim`, `node:22-slim` | | `linux/arm64` |
+| Backend language | Python | 3.12 | Native 3.12 type-hint syntax; security fixes until 2028-10 |
+| Backend framework | FastAPI | 0.165.0 | |
+| Backend ORM | SQLAlchemy + aiosqlite | 2.1.9 / 0.22.1 | async; the `asyncio` extra |
+| Backend theory | music21 | 10.5.2 | Grammar checks, transposition, chords |
+| Backend images | OpenCV + PyMuPDF | 5.1.0.95 / 2.2 | Preprocessing, PDF rendering |
+| Backend inference | ONNX Runtime | 1.32.0 | CPU, `linux/arm64` |
+| Backend lint / test | Ruff / pytest | 0.17.6 / 9.2.0 | pytest-asyncio 1.5.0 |
+| DB migrations | Alembic | 1.20.1 | |
+| Frontend build / lang | Vite / TypeScript | 8.4.0 / 7.0.2 | |
+| Frontend UI | React / MUI + Emotion | 19.3.1 / 9.6.0 | |
+| Frontend score | Verovio (WASM) | 6.4.1 | Staff SVG with stable note ids |
+| Frontend playback | Tone.js | 15.1.22 | MIDI playback |
+| Frontend lint / pkg | oxlint / pnpm | 1.95.0 / 12.6.0 | pnpm pinned in `package.json` |
+| Frontend test | Vitest + RTL | 5.1.2 / 16.3.3 | |
+| Training | Ultralytics YOLO + PyTorch | | The DGX Spark only; never in the backend image (DEV-ML-09) |
+| Container base | `python:3.12-slim`, `node:24-slim` | | `linux/arm64` |
+
+The full list with licences and maintenance status: [`docs/dependencies.md`](../dependencies.md).

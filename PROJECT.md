@@ -407,9 +407,11 @@ sheet-music-cat/
 │   ├── pnpm-lock.yaml
 │   └── src/
 │       ├── api/                 # generated schema.d.ts — never hand-edited
-│       ├── components/         # score library, views, toolbar, annotations, lyrics, correction (with bbox overlay)
+│       ├── components/         # chrome and the icons every page shares
 │       ├── contexts/           # score, view mode, practice
-│       ├── pages/              # route pages
+│       ├── pages/              # route pages, each in its own folder
+│       │   ├── library/        # the score library
+│       │   └── score/          # the score page: the score, the player, the tools
 │       ├── adapters/           # dual-view coordinate adapter
 │       ├── services/           # API client
 │       ├── store/              # score state and undo history

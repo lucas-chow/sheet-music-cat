@@ -123,6 +123,20 @@ A value that arrives in both languages on a data row (an English and a Chinese t
 <p>{pickLocalized(language, score.title, score.titleZh)}</p> // right
 ```
 
+### DEV-UI-20 — MUST: The icons are Font Awesome, drawn through MUI's `SvgIcon`
+
+`@fortawesome/free-solid-svg-icons` holds the paths; `components/icons.tsx` turns them into
+MUI `SvgIcon` components, so every icon takes `color`, `fontSize` and `sx` like the rest of the
+interface (DEV-UI-01). The paths are bundled into the build, so no host is contacted at run time
+(DEV-UI-19).
+
+### DEV-UI-21 — MUST: A freehand mark is anchored to a note, like every other annotation
+
+A stroke the user draws on the sheet is stored as a path measured from the note it was drawn
+nearest, and it is written back on that note. The mark therefore travels with the note when the
+score is transposed, the way the text, the highlight, the fingering and the dynamics do
+(DEV-UI-14).
+
 ### DEV-UI-19 — MUST NOT: Load code, styles or images from a third-party host at run time
 
 The page's Content-Security-Policy allows only this origin. Verovio's WASM, the SoundFont and the

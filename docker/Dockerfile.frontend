@@ -1,8 +1,11 @@
 # Frontend image: build the Vite bundle, then serve it from nginx.
 # The nginx layer also proxies /api to the backend service, so the browser only
 # ever talks to one origin (DEV-SEC-06).
+#
+# The `build` stage keeps the sources and the installed packages, so the lint,
+# typecheck and test commands can run inside the image (DEV-TOOL-01).
 
-FROM node:22-slim AS build
+FROM node:24-slim AS build
 
 ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH \
@@ -30,3 +33,15 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]
+
+
+# The end-to-end stage: the sources and the browser, so the suite runs against
+# a real engine (DEV-TEST-08). The browser is installed in the image rather
+# than at run time, so the suite needs no network.
+FROM build AS e2e
+
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+
+RUN pnpm exec playwright install --with-deps chromium
+
+CMD ["pnpm", "e2e"]

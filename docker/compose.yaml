@@ -5,7 +5,11 @@
 #   make check    lint, format check, compile
 #   make test     the backend test suite
 #
-# The images are built for linux/arm64 — both machines are ARM64.
+# The images are built for linux/arm64 — both machines are ARM64. The settings
+# come from docker/.env when it exists; every value has a default, so the stack
+# starts without it (DEV-CFG-07 says a required setting fails the app — the
+# database path and the model directory have safe defaults, the API key does
+# not).
 
 name: sheet-music-cat
 
@@ -16,11 +20,16 @@ services:
       dockerfile: docker/Dockerfile.backend
       platforms:
         - linux/arm64
-    env_file:
-      - .env
     environment:
-      SMC_DATABASE_PATH: /app/data/sheet_music.db
-      SMC_MODEL_DIR: /app/models
+      SMC_DATA_DIR: ${SMC_DATA_DIR:-/app/data}
+      SMC_DATABASE_PATH: ${SMC_DATABASE_PATH:-/app/data/sheet_music.db}
+      SMC_MODEL_DIR: ${SMC_MODEL_DIR:-/app/models}
+      SMC_MAX_UPLOAD_MB: ${SMC_MAX_UPLOAD_MB:-32}
+      SMC_OMR_ENGINE: ${SMC_OMR_ENGINE:-homr}
+      SMC_LOG_LEVEL: ${SMC_LOG_LEVEL:-INFO}
+      SMC_VISION_LLM_BASE_URL: ${SMC_VISION_LLM_BASE_URL:-}
+      SMC_VISION_LLM_API_KEY: ${SMC_VISION_LLM_API_KEY:-}
+      SMC_VISION_LLM_MODEL: ${SMC_VISION_LLM_MODEL:-}
     volumes:
       - ../data:/app/data
       - ../models:/app/models
@@ -32,14 +41,82 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile.frontend
+      target: serve
       platforms:
         - linux/arm64
-    env_file:
-      - .env
-    volumes:
-      - ../data:/app/data:ro
     depends_on:
       - api
     ports:
       - "127.0.0.1:5173:80"
     restart: unless-stopped
+
+  # The build stage of the frontend image: sources and packages, for the lint,
+  # typecheck and test commands (DEV-TOOL-01).
+  web-tools:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+      target: build
+      platforms:
+        - linux/arm64
+    profiles:
+      - tools
+
+  # The end-to-end stack. The API runs on a database of its own, so the
+  # suite never touches the developer's scores (DEV-TEST-04), and the web
+  # server in front of it serves the same application.
+  api-e2e:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+      platforms:
+        - linux/arm64
+    environment:
+      SMC_DATA_DIR: /app/data
+      SMC_DATABASE_PATH: /app/data/sheet_music.db
+      SMC_MODEL_DIR: /app/models
+      SMC_LOG_LEVEL: INFO
+    # The database lives in a memory filesystem, so the scores the suite
+    # imports are gone when it stops (DEV-TEST-04).
+    tmpfs:
+      - /app/data:mode=1777
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    profiles:
+      - tools
+
+  web-e2e:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+      target: serve
+      platforms:
+        - linux/arm64
+    depends_on:
+      api-e2e:
+        condition: service_healthy
+    volumes:
+      - ./nginx/e2e.conf:/etc/nginx/conf.d/default.conf:ro
+    profiles:
+      - tools
+
+  # The end-to-end suite: the sources and the browser. It runs against the
+  # web server above, so the browser only ever sees one origin.
+  e2e:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+      target: e2e
+      platforms:
+        - linux/arm64
+    depends_on:
+      - web-e2e
+    environment:
+      SMC_E2E_BASE_URL: http://web-e2e
+    profiles:
+      - tools

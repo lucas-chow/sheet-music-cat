@@ -5,6 +5,19 @@ Every created, changed, merged, split or retired rule or doc file gets a row her
 
 | Date | File | Action | Reason |
 |---|---|---|---|
+| 2026-12-03 | `docs/dev/frontend-ui-conventions.md` | changed | `DEV-UI-21` — a freehand mark is anchored to the note it was drawn on, like every other annotation |
+| 2026-12-03 | `PROJECT.md` | changed | §9's tree: the pages each sit in their own folder, and the components folder holds only the shared chrome |
+| 2026-12-03 | `docs/dev/folder-structure.md` | changed | The tree carries the page folders |
+| 2026-12-03 | `docs/dev/testing.md` | changed | `DEV-TEST-17` — the end-to-end suite and how `make check` runs it; the suite has a stack of its own, so it never touches the developer's `data/` |
+| 2026-12-03 | `docs/dev/folder-structure.md` | changed | The tree carries the end-to-end suite and the frontend's contexts |
+| 2026-12-03 | `docs/dev/frontend-ui-conventions.md` | changed | `DEV-UI-20` — the icon set is Font Awesome, drawn through MUI's `SvgIcon` |
+| 2026-12-03 | `docs/dependencies.md` | changed | The Font Awesome icon set, Playwright and axe-core join the pinned dependencies |
+| 2026-12-01 | `docs/dependencies.md` | created | Every pinned dependency with its licence and maintenance status — the check `PROJECT.md` §8 asks for in Phase 0 |
+| 2026-12-01 | `docs/dev/git-and-collaboration.md` | changed | `DEV-GIT-02` now names `develop` as the integration branch; `main` holds what is released |
+| 2026-12-01 | `docs/dev/formats.md` | changed | `DEV-FMT-08` counts durations in quarter notes, the unit `PROJECT.md` §5.2 uses |
+| 2026-12-01 | `docs/numbered-dsl.md` | changed | The text format is specified now, with the symbols it uses and the ones it does not |
+| 2026-12-01 | `PROJECT.md` | changed | §7 carries the version prefix, §8 the containers and the package manager, §9 the tree that the code now matches |
+| 2026-12-01 | `docs/project/decisions.md` | changed | Decisions 15–17: the closest-key transposition, the duration unit, and the missing models |
 | 2026-12-01 | `docs/numbered-dsl.md` | created | Placeholder for the numbered-notation DSL, with the questions the specification has to settle |
 | 2026-12-01 | `docs/omr-evaluation.md` | created | Placeholder for the engine bake-off, with what it has to measure |
 | 2026-12-01 | `docs/CHANGELOG.md` | created | This file |

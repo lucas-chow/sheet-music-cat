@@ -1,0 +1,252 @@
+/*
+ * The score canvas.
+ *
+ * The notation is printed on the page, so it needs the rules of engraved
+ * music: the underlines under a note that is shorter than a quarter, the
+ * dots above and below that mark the octave, and the lyrics under the
+ * notes they belong to. The colours come from the theme, so the sheet
+ * follows the light and the dark theme (DEV-UI-01).
+ */
+
+.numbered-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem 1.1rem;
+  font-family: var(--mui-font-family);
+}
+
+.numbered-measure {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+
+.numbered-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 1.1ch;
+}
+
+.numbered-note {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: var(--mui-palette-text-primary);
+}
+
+/* A rest is drawn as a hollow zero. */
+.numbered-note.is-rest {
+  color: var(--mui-palette-text-secondary);
+}
+
+/* The underlines of a note shorter than a quarter note. */
+.numbered-note::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.28em;
+  height: 0;
+  border-top: 1px solid currentColor;
+  opacity: 0;
+}
+
+.numbered-note[data-underline="1"]::after,
+.numbered-note[data-underline="2"]::after {
+  opacity: 1;
+}
+
+.numbered-note[data-underline="2"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.06em;
+  height: 0;
+  border-top: 1px solid currentColor;
+}
+
+/* The dots that mark the octave: above the note or below it. */
+.numbered-octave {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--mui-palette-text-primary);
+}
+
+.numbered-octave.above {
+  top: -0.5em;
+}
+
+.numbered-octave.below {
+  bottom: -0.62em;
+}
+
+/* The lyric under the note it belongs to. */
+.numbered-lyric {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--mui-palette-text-secondary);
+}
+
+.numbered-barline {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  font-size: 1.5rem;
+  color: var(--mui-palette-text-secondary);
+}
+
+/* The staff view: the page of music Verovio engraved. */
+.staff-view {
+  width: 100%;
+}
+
+.staff-view svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The lyrics the user has written, under the staff. */
+.staff-lyrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--mui-palette-text-secondary);
+}
+
+.staff-lyric {
+  white-space: nowrap;
+}
+
+/* The annotation layer over the score. */
+.annotation-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.annotation-layer .annotation-target {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.annotation-layer .annotation-target:hover {
+  background-color: var(--mui-palette-action-hover);
+}
+
+.annotation-layer .annotation-highlight {
+  position: absolute;
+  background-color: rgba(255, 196, 0, 0.32);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.annotation-layer .annotation-label {
+  position: absolute;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--mui-palette-primary-contrastText);
+  background-color: var(--mui-palette-primary-main);
+}
+
+.annotation-popover {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 2;
+  /* The layer above the score takes no clicks, so the dialog has to take
+     them back — otherwise its fields cannot be clicked at all. */
+  pointer-events: auto;
+}
+
+/* A freehand mark, drawn over the notation. */
+.annotation-drawing {
+  position: absolute;
+  pointer-events: none;
+  color: var(--mui-palette-primary-main);
+}
+
+/* The correction view: the page image and the boxes over it. */
+.correction-image {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.correction-image img {
+  display: block;
+  max-width: 100%;
+}
+
+.correction-box {
+  position: absolute;
+  border: 2px solid var(--mui-palette-success-main);
+  cursor: pointer;
+}
+
+.correction-box.is-low {
+  border-color: var(--mui-palette-error-main);
+}
+
+/* Verovio engraves in black on white. The strokes follow the colour of the
+   page, so the notes are ink on paper in either scheme — without this the
+   engraving is paper on paper in the dark one, and unreadable. */
+.staff-view svg {
+  color: var(--mui-palette-text-primary);
+}
+
+.staff-view svg ellipse,
+.staff-view svg path,
+.staff-view svg polygon,
+.staff-view svg polyline,
+.staff-view svg rect,
+.staff-view svg text {
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+/* The correction interface: the page as it was read, and the result. */
+.correction-digit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6rem;
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--mui-palette-divider);
+  background-color: transparent;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.correction-digit.is-low {
+  border-color: var(--mui-palette-warning-main);
+  background-color: rgba(230, 160, 60, 0.18);
+}
+
+.correction-digit.is-selected {
+  outline: 2px solid var(--mui-palette-primary-main);
+  outline-offset: 1px;
+}
+
+.correction-box.is-selected {
+  border-color: var(--mui-palette-error-main);
+  border-style: dashed;
+}

@@ -21,9 +21,13 @@ Training, synthetic data, model formats and evaluation. Applies to `ml_pipeline/
 
 ## The generator
 
-Synthetic data comes from GNU LilyPond plus the LilyPond numbered-notation preprocessor — the CTAN
-package `jianpu-ly`. Its input text is the ground truth ([DEV-ML-02](#rules)); its LilyPond SVG
-output gives the symbol positions, so no annotation is needed.
+Synthetic data comes from GNU LilyPond plus the LilyPond numbered-notation preprocessor. It is
+not part of the repository, so its executable comes from the setting
+`SMC_NUMBERED_RENDERER`; without it the generator writes the labels and the sources and says
+that it could not render.
+
+Its input text is the ground truth ([DEV-ML-02](#rules)); its LilyPond SVG output gives the
+symbol positions, so no annotation is needed.
 
 ## Note on the two machines
 

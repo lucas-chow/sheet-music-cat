@@ -38,8 +38,8 @@ Every module opens with a one-line docstring or comment saying what it is for:
 ### DEV-MOD-05 — MUST: Absolute imports in Python; relative imports in the frontend
 
 ```python
-from app.core.config import settings        # good
-from ..core.config import settings          # bad
+from app.core.config import settings  # good
+from ..core.config import settings  # bad
 ```
 
 ```typescript
