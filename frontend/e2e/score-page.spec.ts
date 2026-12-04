@@ -99,6 +99,40 @@ test.describe("the score page", () => {
     await expect(page.getByRole("button", { name: "Piano", exact: true })).toBeVisible();
   });
 
+  test("the instrument can be picked", async ({ page, request }) => {
+    const scoreId = await seedScore(request);
+
+    await page.goto(`/score/${scoreId}`);
+
+    await page.getByRole("button", { name: "Flute", exact: true }).click();
+
+    // The score is written for the flute now.
+    await expect
+      .poll(async () => {
+        const answer = await request.get(`/api/v1/scores/${scoreId}`);
+        const score = (await answer.json()) as { instrument?: string };
+        return score.instrument;
+      })
+      .toBe("flute");
+  });
+
+  test("the target key can be picked", async ({ page, request }) => {
+    const scoreId = await seedScore(request);
+
+    await page.goto(`/score/${scoreId}`);
+
+    // D flat is the key with five flats.
+    await page.getByRole("button", { name: "D♭", exact: true }).click();
+
+    await expect
+      .poll(async () => {
+        const answer = await request.get(`/api/v1/scores/${scoreId}`);
+        const score = (await answer.json()) as { target_key?: string | null };
+        return score.target_key;
+      })
+      .toBe("D♭");
+  });
+
   test("the lyrics can be hidden and shown again", async ({ page, request }) => {
     const scoreId = await seedScore(request);
 
@@ -167,6 +201,35 @@ test.describe("the score page", () => {
     await expect(page.locator(".annotation-drawing polyline")).toHaveCount(0);
   });
 
+  test("the annotation sits on the note it belongs to", async ({ page, request }) => {
+    const scoreId = await seedScore(request);
+
+    await page.goto(`/score/${scoreId}`);
+    await page.waitForSelector(".staff-view svg");
+
+    await page.getByRole("button", { name: "Text", exact: true }).click();
+    await page.locator(".annotation-target").first().click();
+
+    const field = page.getByRole("textbox", { name: "Text" });
+    await field.fill("here");
+    await page.getByRole("button", { name: "Add" }).click();
+
+    // The mark is drawn where the note is, not in the corner of the page.
+    const label = page.locator(".annotation-label").first();
+    const box = await label.boundingBox();
+    const note = await page
+      .locator(
+        ".staff-view svg .notehead ellipse, .staff-view svg .notehead path, .staff-view svg .notehead use, .staff-view svg .notehead g > *",
+      )
+      .first()
+      .boundingBox();
+    if (!box || !note) {
+      throw new Error("the mark or the note has no box");
+    }
+    expect(Math.abs(box.x - note.x)).toBeLessThan(40);
+    expect(Math.abs(box.y - note.y)).toBeLessThan(40);
+  });
+
   test("the annotation can be typed into", async ({ page, request }) => {
     const scoreId = await seedScore(request);
 
@@ -218,10 +281,12 @@ test.describe("the score page", () => {
     await page.getByRole("button", { name: "The dark theme" }).click();
     await page.waitForTimeout(300);
 
-    // The engraving is ink on paper: the notes are not the colour of the
-    // background any more.
+    // The engraving is ink on paper: the painted notehead is not the
+    // colour of the background any more.
     const ink = await page
-      .locator(".staff-view svg ellipse")
+      .locator(
+        ".staff-view svg .notehead ellipse, .staff-view svg .notehead path, .staff-view svg .notehead use, .staff-view svg .notehead g > *",
+      )
       .first()
       .evaluate((node) => getComputedStyle(node).fill);
     const paper = await page

@@ -15,15 +15,24 @@ const KEY_NAMES: Record<number, string> = {
   [-3]: "E♭",
   [-2]: "B♭",
   [-1]: "F",
-  [0]: "C",
-  [1]: "G",
-  [2]: "D",
-  [3]: "A",
-  [4]: "E",
-  [5]: "B",
-  [6]: "F♯",
-  [7]: "C♯",
+  0: "C",
+  1: "G",
+  2: "D",
+  3: "A",
+  4: "E",
+  5: "B",
+  6: "F♯",
+  7: "C♯",
 };
+
+/**
+ * The keys in the order they are shown, going round the circle of fifths —
+ * the order a musician thinks in.
+ *
+ * The list is built from the table above, so a key can never be shown under
+ * the name of another one.
+ */
+const CIRCLE_OF_FIFTHS = [0, 1, 2, 3, 4, 5, 6, 7, -1, -2, -3, -4, -5, -6, -7];
 
 /** The name of the key of a fifths count. */
 export function keyName(fifths: number): string {
@@ -32,21 +41,8 @@ export function keyName(fifths: number): string {
 
 /**
  * The keys the user can pick as the target, in the order they are shown.
- *
- * The order goes round the circle of fifths, which is the order a musician
- * thinks in.
  */
-export const TARGET_KEYS: { fifths: number; name: string }[] = [
-  { fifths: 0, name: "C" },
-  { fifths: -1, name: "D♭" },
-  { fifths: 2, name: "D" },
-  { fifths: -3, name: "E♭" },
-  { fifths: 4, name: "E" },
-  { fifths: -4, name: "F" },
-  { fifths: -5, name: "G♭" },
-  { fifths: 1, name: "G" },
-  { fifths: -6, name: "A♭" },
-  { fifths: 3, name: "A" },
-  { fifths: -7, name: "B♭" },
-  { fifths: 5, name: "B" },
-];
+export const TARGET_KEYS: { fifths: number; name: string }[] = CIRCLE_OF_FIFTHS.map((fifths) => ({
+  fifths,
+  name: KEY_NAMES[fifths],
+}));

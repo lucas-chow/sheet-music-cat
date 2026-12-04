@@ -117,7 +117,12 @@ export function StaffView({
       if (!noteId) {
         continue;
       }
-      const box = element.getBoundingClientRect();
+      // The notehead is the note itself; the group around it also holds the
+      // stem and the ledger lines, which would put the mark half a staff
+      // above the note it belongs to.
+      const head = element.querySelector(".notehead");
+      const shape = head?.querySelector("ellipse, path, use") ?? head;
+      const box = (shape ?? element).getBoundingClientRect();
       const origin = container.getBoundingClientRect();
       positions.push({
         noteId,

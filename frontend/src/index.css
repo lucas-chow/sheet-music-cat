@@ -217,9 +217,12 @@
 .staff-view svg polygon,
 .staff-view svg polyline,
 .staff-view svg rect,
-.staff-view svg text {
-  fill: currentColor;
-  stroke: currentColor;
+.staff-view svg text,
+.staff-view svg use {
+  /* Verovio's own stylesheet picks its elements by an id, which beats any
+     class rule of ours — so this one has to be firm. */
+  fill: currentColor !important;
+  stroke: currentColor !important;
 }
 
 /* The correction interface: the page as it was read, and the result. */

@@ -249,3 +249,7 @@ frontend/playwright-report/
 # macOS keeps putting these in the tree; they are not part of the project.
 .DS_Store
 **/.DS_Store
+
+# The printed scores the recognition is tested on. They are copyrighted
+# material and are never committed (DEV-SEC-08).
+/sample/
