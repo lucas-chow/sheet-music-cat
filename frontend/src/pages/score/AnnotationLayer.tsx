@@ -93,7 +93,12 @@ export function AnnotationLayer({
           );
         }
         return (
-          <Box key={annotation.id} sx={{ left: position.x, top: position.y }}>
+          <Box
+            key={annotation.id}
+            // The mark is placed at the note: without this the offsets are
+            // read as nothing, and every mark sits in the corner.
+            sx={{ position: "absolute", left: position.x, top: position.y }}
+          >
             {annotation.type === "highlight" ? (
               <Box
                 className="annotation-highlight"

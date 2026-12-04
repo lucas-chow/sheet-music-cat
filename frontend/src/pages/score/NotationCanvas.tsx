@@ -71,7 +71,9 @@ export function NotationCanvas({
   return (
     <ScoreCanvas>
       {showsStaff && (
-        <Box sx={{ width: "100%" }}>
+        // The layer is positioned against this box, so the box is what it
+        // must be placed in: the notes are measured from the same origin.
+        <Box sx={{ width: "100%", position: "relative" }}>
           {staffMusicxml ? (
             <StaffView musicxml={staffMusicxml} onAdapter={setStaffAdapter} />
           ) : (
@@ -95,7 +97,7 @@ export function NotationCanvas({
       )}
 
       {showsNumbered && numbered && (
-        <Box sx={{ width: "100%", mt: view === "both" ? 3 : 0 }}>
+        <Box sx={{ width: "100%", position: "relative", mt: view === "both" ? 3 : 0 }}>
           <NumberedView
             score={numbered}
             onAdapter={setNumberedAdapter}
