@@ -19,7 +19,10 @@ const API_BASE = "/api/v1";
 /**
  * A short score in the staff notation, with four notes in two measures.
  *
- * The notes carry ids, so the lyrics can be bound to them.
+ * The notes carry ids, so the lyrics can be bound to them. The second
+ * measure holds three beats where the time signature asks for four, so the
+ * grammar checker has something to report — the correction list is never
+ * empty in the suite.
  */
 export const MUSICXML = `<?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="4.0">
@@ -38,7 +41,7 @@ export const MUSICXML = `<?xml version="1.0" encoding="UTF-8"?>
       <note id="n_04"><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
     </measure>
     <measure number="2">
-      <note id="n_05"><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><type>half</type></note>
+      <note id="n_05"><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
       <note id="n_06"><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
       <note id="n_07"><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
     </measure>

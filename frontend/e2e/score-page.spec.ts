@@ -330,4 +330,19 @@ test.describe("the score page", () => {
       /\/scores\/.+\/source$/,
     );
   });
+  test("the loop shows the bars it runs from and to", async ({ page, request }) => {
+    const scoreId = await seedScore(request);
+
+    await page.goto(`/score/${scoreId}`);
+    await page.getByRole("button", { name: "A-B loop" }).click();
+
+    // The range is shown, not only felt.
+    await expect(page.getByText(/Bars \d+–\d+/)).toBeVisible();
+  });
+
+  test("the bar shows the app's name", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page.getByRole("banner").getByText("Sheet Music Studio")).toBeVisible();
+  });
 });

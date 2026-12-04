@@ -7,6 +7,7 @@ import {
   Card,
   CardActionArea,
   CardContent,
+  Chip,
   CircularProgress,
   Stack,
   Typography,
@@ -38,7 +39,7 @@ export function ScoreLibraryPage() {
       await uploadScore(file);
       reload();
     } catch (reason) {
-      setUploadError(reason instanceof Error ? reason.message : String(reason));
+      setUploadError(reason instanceof Error ? reason.message : t("library.uploadFailed"));
     } finally {
       setIsUploading(false);
     }
@@ -47,7 +48,7 @@ export function ScoreLibraryPage() {
   const scores = data?.items ?? [];
 
   return (
-    <AppShell title={t("app.title")} subtitle={t("library.subtitle")}>
+    <AppShell>
       <Box sx={{ px: { xs: 2, sm: 3 }, py: { xs: 2, sm: 3 } }}>
         <Stack
           direction={{ xs: "column", sm: "row" }}
@@ -55,7 +56,7 @@ export function ScoreLibraryPage() {
           sx={{ alignItems: { sm: "center" }, mb: 3 }}
         >
           <Box sx={{ flexGrow: 1 }}>
-            <Typography variant="h2" component="h2" sx={{ fontWeight: 600 }}>
+            <Typography variant="h2" component="h1" sx={{ fontWeight: 600 }}>
               {t("library.title")}
             </Typography>
             {!isLoading && scores.length > 0 && (
@@ -78,6 +79,8 @@ export function ScoreLibraryPage() {
             }
           >
             {isUploading ? t("library.uploading") : t("library.upload")}
+            {/* The browser's own file picker: MUI has none, so the input
+                is hidden inside the button (see the DEV-UI-03 override). */}
             <input
               hidden
               type="file"
@@ -86,6 +89,12 @@ export function ScoreLibraryPage() {
             />
           </Button>
         </Stack>
+
+        {/* The upload is announced, because the button that starts it is
+            disabled while it runs and a disabled button says nothing. */}
+        <Box role="status" aria-live="polite" sx={{ position: "absolute", left: -9999 }}>
+          {isUploading ? t("library.uploading") : ""}
+        </Box>
 
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
@@ -146,16 +155,26 @@ export function ScoreLibraryPage() {
                       {score.title ?? score.id}
                     </Typography>
                   </Stack>
-                  <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      {score.notation === "staff" ? t("library.notation.staff") : t("library.notation.numbered")}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {t("library.measures", { count: score.measure_count })}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {formatDate(score.created_at ?? "")}
-                    </Typography>
+                  <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }}>
+                    <Chip
+                      size="small"
+                      variant="outlined"
+                      label={
+                        score.notation === "staff"
+                          ? t("library.notation.staff")
+                          : t("library.notation.numbered")
+                      }
+                    />
+                    <Chip
+                      size="small"
+                      variant="outlined"
+                      label={t("library.measures", { count: score.measure_count })}
+                    />
+                    <Chip
+                      size="small"
+                      variant="outlined"
+                      label={formatDate(score.created_at ?? "")}
+                    />
                   </Stack>
                 </CardContent>
               </CardActionArea>

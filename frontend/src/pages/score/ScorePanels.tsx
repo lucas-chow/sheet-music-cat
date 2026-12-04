@@ -24,6 +24,8 @@ interface Props {
   scoreId: string;
   /** The name of the file the score was uploaded from, if it was uploaded. */
   sourceFilename?: string | null;
+  /** How many pages the score has. */
+  pageCount?: number;
   /** The lyrics of the score. */
   lyrics: LyricOut[];
   /** The notes the user can bind a lyric to. */
@@ -43,6 +45,7 @@ export function ScorePanels({
   panel,
   scoreId,
   sourceFilename,
+  pageCount,
   lyrics,
   noteIds,
   onLyricsChange,
@@ -70,8 +73,11 @@ export function ScorePanels({
 
       {panel === "correction" && (
         <CorrectionPanel
+          // The panel is remounted for each score, so its state starts empty.
+          key={scoreId}
           scoreId={scoreId}
           sourceFilename={sourceFilename}
+          pageCount={pageCount}
           onSelectNote={setSelectedNote}
           onCorrectNote={(noteId) => {
             setSelectedNote(noteId);

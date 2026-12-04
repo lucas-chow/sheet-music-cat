@@ -64,4 +64,16 @@ test.describe("the accessibility of the screens", () => {
     await page.waitForSelector(".staff-view svg");
     expect(await violations(page)).toEqual([]);
   });
+
+  test("the correction panel has no violations", async ({ page, request }) => {
+    const scoreId = await seedScore(request);
+
+    await withAxe(page);
+    await page.goto(`/score/${scoreId}`);
+    await page.getByRole("tab", { name: "Corrections" }).click();
+    await page.waitForSelector(".correction-image img");
+    // The boxes and the digits are buttons, so the keyboard can reach them —
+    // axe says so when they are not.
+    expect(await violations(page)).toEqual([]);
+  });
 });

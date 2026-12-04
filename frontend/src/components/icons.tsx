@@ -11,7 +11,9 @@ import { SvgIcon } from "@mui/material";
 import type { SvgIconProps } from "@mui/material";
 import {
   faArrowRightArrowLeft,
+  faBackwardStep,
   faChevronLeft,
+  faChevronRight,
   faDownload,
   faGlobe,
   faHandPointer,
@@ -117,3 +119,9 @@ export const VolumeIcon = fontAwesome(faVolumeHigh, "Volume");
 
 /** A chevron to the left — go back. */
 export const BackIcon = fontAwesome(faChevronLeft, "Back");
+
+/** A chevron to the right — go forward. */
+export const ForwardIcon = fontAwesome(faChevronRight, "Forward");
+
+/** Skip back — the bar before this one. */
+export const PreviousBarIcon = fontAwesome(faBackwardStep, "PreviousBar");
