@@ -154,6 +154,19 @@ export async function fetchOcrResult(scoreId: string): Promise<OcrResultOut> {
   return request<OcrResultOut>(`/scores/${scoreId}/ocr`);
 }
 
+/** Give a score the name the user wants. */
+export async function renameScore(scoreId: string, title: string): Promise<ScoreOut> {
+  return request<ScoreOut>(`/scores/${scoreId}/title`, {
+    method: "PUT",
+    body: JSON.stringify({ title }),
+  });
+}
+
+/** Where the file a score was uploaded from is served from. */
+export function scoreSourceUrl(scoreId: string): string {
+  return `${API_BASE_URL}/scores/${scoreId}/source`;
+}
+
 /** A key that brings the score into the range of an instrument. */
 export async function fetchRangeSuggestion(
   scoreId: string,

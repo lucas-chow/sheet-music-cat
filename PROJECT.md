@@ -338,6 +338,9 @@ there into the frontend's TypeScript types — the table below is the intent, no
 | GET | `/api/v1/scores/{id}` | Fetch MusicXML and metadata |
 | PUT | `/api/v1/scores/{id}` | Save the corrected version |
 | PUT | `/api/v1/scores/{id}/view` | Save display settings |
+| PUT | `/api/v1/scores/{id}/title` | Rename the score |
+| GET | `/api/v1/scores/{id}/source` | The file the score was uploaded from |
+| GET | `/api/v1/scores/{id}/pages/{page}` | One prepared page, as the correction interface shows it |
 | POST | `/api/v1/scores/{id}/transpose` | Transpose |
 | GET | `/api/v1/scores/{id}/ocr` | Fetch raw OCR results (bbox, confidence, warnings) |
 | GET | `/api/v1/scores/{id}/range-suggestion` | Return a suggested key for the given range |

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from pathlib import Path
 from uuid import uuid4
 
 from sqlalchemy import func, select
@@ -105,6 +106,16 @@ async def save_musicxml(session: AsyncSession, score: Score, musicxml: str) -> N
     await session.flush()
 
 
+async def save_title(session: AsyncSession, score: Score, title: str) -> None:
+    """Give the score the name the user wants.
+
+    An empty name is the score's id again, so the library never shows a
+    blank row.
+    """
+    score.title = title.strip() or None
+    await session.flush()
+
+
 def count_measures(musicxml: str) -> int:
     """How many measures a score holds."""
     from xml.etree import ElementTree
@@ -177,6 +188,27 @@ async def get_raw_recognition(session: AsyncSession, score_id: str) -> dict | No
     if record is None:
         return None
     return json.loads(record.payload)
+
+
+async def get_source(session: AsyncSession, score: Score) -> Path:
+    """The file the score was uploaded from.
+
+    The folder is looked at rather than the name worked out, because the
+    same score may have been uploaded again under a different name — and the
+    file that is there is the one the user uploaded last.
+
+    A score that was imported rather than uploaded has no source file, and
+    neither has one whose upload has been cleaned away.
+    """
+    from app.core.config import settings
+
+    folder = settings.data_dir / "uploads" / score.id
+    if not score.source_filename or not folder.is_dir():
+        raise NotFoundError("This score was not uploaded from a file")
+    uploads = sorted(folder.glob("source.*"))
+    if not uploads:
+        raise NotFoundError("The file this score was uploaded from is not there any more")
+    return uploads[0]
 
 
 async def create_job(session: AsyncSession, score_id: str | None = None) -> RecognitionJob:
