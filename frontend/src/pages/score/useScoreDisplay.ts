@@ -39,6 +39,10 @@ export interface ScoreDisplay {
   hasLyrics: boolean;
   /** The user showed or hid the lyrics. */
   setHasLyrics: Dispatch<SetStateAction<boolean>>;
+  /** The score is shown as it sounds, rather than as it is written. */
+  isSounding: boolean;
+  /** The user asked for the sounding pitch, or for the written one. */
+  setIsSounding: Dispatch<SetStateAction<boolean>>;
   /** The tempo the player is set to, in beats per minute. */
   tempo: number;
   /** The player changed the tempo. */
@@ -54,6 +58,7 @@ export function useScoreDisplay(): ScoreDisplay {
   const [hasChords, setHasChords] = useState(true);
   const [hasLyrics, setHasLyrics] = useState(true);
   const [tempo, setTempo] = useState(90);
+  const [isSounding, setIsSounding] = useState(false);
 
   return {
     view,
@@ -68,6 +73,8 @@ export function useScoreDisplay(): ScoreDisplay {
     setHasChords,
     hasLyrics,
     setHasLyrics,
+    isSounding,
+    setIsSounding,
     tempo,
     setTempo,
   };

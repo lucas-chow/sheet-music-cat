@@ -26,6 +26,10 @@ interface Props {
   onAnnotationType: (type: AnnotationType) => void;
   /** The user started or stopped drawing. */
   onToggleDrawing: () => void;
+  /** How many freehand marks there are to clear. */
+  drawingCount: number;
+  /** The user asked for the freehand marks to be cleared. */
+  onClearDrawings: () => void;
 }
 
 /** The tab row of the score page. */
@@ -36,6 +40,8 @@ export function ScoreTabRow({
   isDrawing,
   onAnnotationType,
   onToggleDrawing,
+  drawingCount,
+  onClearDrawings,
 }: Props) {
   const { t } = useI18n();
 
@@ -62,8 +68,10 @@ export function ScoreTabRow({
         <AnnotationToolbar
           type={annotationType}
           isDrawing={isDrawing}
+          drawingCount={drawingCount}
           onChange={onAnnotationType}
           onToggleDrawing={onToggleDrawing}
+          onClearDrawings={onClearDrawings}
         />
       </Stack>
       <Divider />

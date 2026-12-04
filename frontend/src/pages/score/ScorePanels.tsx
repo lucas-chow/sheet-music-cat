@@ -32,6 +32,8 @@ interface Props {
   onSaveLyrics: () => void;
   /** The note was changed on the server. */
   onNoteChanged: () => void;
+  /** The user asked for the notes panel to open on a note. */
+  onOpenNote?: (noteId: string) => void;
 }
 
 /** The panel that is open, under the score. */
@@ -43,6 +45,7 @@ export function ScorePanels({
   onLyricsChange,
   onSaveLyrics,
   onNoteChanged,
+  onOpenNote,
 }: Props) {
   // The correction panel picks the note the notes panel then edits.
   const [selectedNote, setSelectedNote] = useState<string | null>(null);
@@ -63,7 +66,14 @@ export function ScorePanels({
       )}
 
       {panel === "correction" && (
-        <CorrectionPanel scoreId={scoreId} onSelectNote={setSelectedNote} />
+        <CorrectionPanel
+          scoreId={scoreId}
+          onSelectNote={setSelectedNote}
+          onCorrectNote={(noteId) => {
+            setSelectedNote(noteId);
+            onOpenNote?.(noteId);
+          }}
+        />
       )}
 
       {panel === "notes" && (

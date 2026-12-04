@@ -19,6 +19,10 @@ interface Props {
   fifths: number;
   /** The instrument the score is written for. */
   instrument: string;
+  /** The score is shown as it sounds. */
+  isSounding: boolean;
+  /** Show the sounding pitch, or the written one. */
+  onToggleSounding: (value: boolean) => void;
   /** The chord symbols are shown. */
   hasChords: boolean;
   /** The lyrics are shown. */
@@ -52,6 +56,8 @@ export function InspectorPanel({
   score,
   fifths,
   instrument,
+  isSounding,
+  onToggleSounding,
   hasChords,
   hasLyrics,
   canUndo,
@@ -95,9 +101,9 @@ export function InspectorPanel({
 
       <InstrumentPanel
         instrument={instrument}
-        isSounding={false}
+        isSounding={isSounding}
         onSelect={onSelectInstrument}
-        onPlaySounding={() => onSelectInstrument("piano")}
+        onPlaySounding={() => onToggleSounding(!isSounding)}
       />
 
       <DisplayPanel

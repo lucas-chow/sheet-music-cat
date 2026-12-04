@@ -45,6 +45,7 @@ export function Player({
 }: Props) {
   const [bpm, setBpm] = useState(WRITTEN_BPM);
   const [useMetronome, setUseMetronome] = useState(true);
+  const [useCountIn, setUseCountIn] = useState(true);
   const [loopBars, setLoopBars] = useState<[number, number] | null>(null);
   const [backgroundVolume, setBackgroundVolume] = useState(0.7);
 
@@ -57,6 +58,7 @@ export function Player({
     scoreId,
     bpm,
     useMetronome,
+    useCountIn,
     loopBars,
     backgroundUrl: backgroundUrl ?? null,
     backgroundVolume,
@@ -83,11 +85,25 @@ export function Player({
       <PlayerControls
         isPlaying={playback.isPlaying}
         useMetronome={useMetronome}
+        useCountIn={useCountIn}
         loopBars={loopBars}
         measureCount={measureCount}
+        bar={playback.bar}
         onTogglePlay={() => (playback.isPlaying ? playback.stop() : void playback.play())}
         onToggleMetronome={() => setUseMetronome((current) => !current)}
+        onToggleCountIn={() => setUseCountIn((current) => !current)}
+        onToggleLoop={() =>
+          setLoopBars((current) =>
+            current
+              ? null
+              : [
+                  Math.max(1, playback.bar),
+                  Math.min(measureCount, Math.max(1, playback.bar) + 3),
+                ],
+          )
+        }
         onLoopChange={setLoopBars}
+        onSeek={(bar) => playback.seekToBar(bar)}
       />
 
       <TempoControl bpm={bpm} writtenBpm={WRITTEN_BPM} onChange={setBpm} />

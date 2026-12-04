@@ -54,5 +54,9 @@ export function useScorePageData({ scoreId }: Options) {
     setEdited,
     addAnnotation: (created: AnnotationOut) =>
       setAnnotations((current) => [...current, created]),
+    removeAnnotations: (removed: { id: string }[]) => {
+      const gone = new Set(removed.map((annotation) => annotation.id));
+      setAnnotations((current) => current.filter((annotation) => !gone.has(annotation.id)));
+    },
   };
 }

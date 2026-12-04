@@ -11,8 +11,11 @@ import type { AnnotationOut, LyricOut, ScoreDetailOut } from "../../api/schema";
 import {
   addAnnotation,
   changeScoreKey,
+  deleteAnnotation,
   deleteTrack,
   downloadScoreExport,
+  fetchScore,
+  fetchSoundingScore,
   saveLyrics,
   saveScore,
   setScoreInstrument,
@@ -25,6 +28,8 @@ import { useHistory } from "../../store/useHistory";
 interface Options {
   /** The score being edited. */
   scoreId: string | undefined;
+  /** The score the user is working on, for what it already holds. */
+  score: ScoreDetailOut | null;
   /** The lyrics as they are on the screen. */
   lyrics: LyricOut[];
   /** The lyrics changed on the screen. */
@@ -46,6 +51,7 @@ export type ScoreActions = ReturnType<typeof useScoreActions>;
 export function useScoreActions(options: Options) {
   const {
     scoreId,
+    score,
     lyrics,
     onLyricsChange,
     onScoreChange,
@@ -163,8 +169,10 @@ export function useScoreActions(options: Options) {
     if (!scoreId) {
       return;
     }
-    onScoreChange(await transposeScore(scoreId, 0));
-  }, [onScoreChange, scoreId]);
+    // The backend moves the score and remembers where it now sits, so the
+    // reset moves it back by as much as it was moved.
+    onScoreChange(await transposeScore(scoreId, -(score?.transposition ?? 0)));
+  }, [onScoreChange, score, scoreId]);
 
   const pickKey = useCallback(
     async (fifths: number) => {
@@ -186,6 +194,33 @@ export function useScoreActions(options: Options) {
     [onScoreChange, scoreId],
   );
 
+  const playSounding = useCallback(
+    async (instrument: string) => {
+      if (!scoreId) {
+        return;
+      }
+      onScoreChange(await fetchSoundingScore(scoreId, instrument));
+    },
+    [onScoreChange, scoreId],
+  );
+
+  const showWritten = useCallback(async () => {
+    if (!scoreId) {
+      return;
+    }
+    onScoreChange(await fetchScore(scoreId));
+  }, [onScoreChange, scoreId]);
+
+  const clearDrawings = useCallback(
+    async (drawings: { id: string }[]) => {
+      if (!scoreId) {
+        return;
+      }
+      await Promise.all(drawings.map((drawing) => deleteAnnotation(scoreId, drawing.id)));
+    },
+    [scoreId],
+  );
+
   return {
     canUndo: history.canUndo,
     canRedo: history.canRedo,
@@ -202,5 +237,8 @@ export function useScoreActions(options: Options) {
     resetTransposition,
     pickKey,
     selectInstrument,
+    playSounding,
+    showWritten,
+    clearDrawings,
   };
 }
