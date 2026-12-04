@@ -25,6 +25,8 @@ interface Options {
   bpm: number;
   /** The metronome clicks with the beat. */
   useMetronome: boolean;
+  /** The count-in ticks before the music starts. */
+  useCountIn: boolean;
   /** The loop runs from this bar to that one. */
   loopBars: [number, number] | null;
   /** The background track, if the score has one. */
@@ -35,9 +37,19 @@ interface Options {
 
 /** What the player can do, and what it knows. */
 export function useScorePlayback(options: Options) {
-  const { scoreId, bpm, useMetronome, loopBars, backgroundUrl, backgroundVolume } = options;
+  const {
+    scoreId,
+    bpm,
+    useMetronome,
+    useCountIn,
+    loopBars,
+    backgroundUrl,
+    backgroundVolume,
+  } = options;
   const [isPlaying, setIsPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [bar, setBar] = useState(1);
+  const beatsPerBarRef = useRef(4);
   const partRef = useRef<Tone.Part | null>(null);
   const clickRef = useRef<Tone.Loop | null>(null);
   const backgroundRef = useRef<Tone.Player | null>(null);
@@ -59,6 +71,30 @@ export function useScorePlayback(options: Options) {
 
   useEffect(() => stop, [stop]);
 
+  // The transport is the clock: the bar the music is at is read from it.
+  useEffect(() => {
+    if (!isPlaying) {
+      return;
+    }
+    let frame = 0;
+    const follow = () => {
+      const transport = Tone.getTransport();
+      const seconds = transport.seconds;
+      const beats = (seconds * transport.bpm.value) / 60;
+      setBar(Math.floor(beats / beatsPerBarRef.current) + 1);
+      frame = requestAnimationFrame(follow);
+    };
+    frame = requestAnimationFrame(follow);
+    return () => cancelAnimationFrame(frame);
+  }, [isPlaying]);
+
+  const seekToBar = useCallback((target: number) => {
+    const transport = Tone.getTransport();
+    const seconds = ((target - 1) * beatsPerBarRef.current * 60) / transport.bpm.value;
+    transport.seconds = Math.max(0, seconds);
+    setBar(target);
+  }, []);
+
   // The background track follows the volume the user chose.
   useEffect(() => {
     if (gainRef.current) {
@@ -72,6 +108,9 @@ export function useScorePlayback(options: Options) {
       await Tone.start();
       const bytes = await fetchScoreExport(scoreId, "midi");
       const midi = new Midi(bytes);
+      // The package types the time signature loosely; it reads "4/4".
+      const meter = String(midi.header.timeSignatures[0]?.timeSignature ?? "4/4");
+      beatsPerBarRef.current = Number(meter.split("/")[0]) || 4;
       const transport = Tone.getTransport();
       transport.bpm.value = bpm;
       transport.cancel();
@@ -85,7 +124,7 @@ export function useScorePlayback(options: Options) {
         })),
       );
       const synth = new Tone.PolySynth(Tone.Synth).toDestination();
-      const startOffset = useMetronome ? COUNT_IN_BEATS : 0;
+      const startOffset = useCountIn ? COUNT_IN_BEATS : 0;
       const part = new Tone.Part((time, event) => {
         const note = event as { note: string; duration: number };
         synth.triggerAttackRelease(note.note, `${note.duration}`, time);
@@ -127,7 +166,7 @@ export function useScorePlayback(options: Options) {
       setError(reason instanceof Error ? reason.message : String(reason));
       setIsPlaying(false);
     }
-  }, [backgroundUrl, backgroundVolume, bpm, loopBars, scoreId, useMetronome]);
+  }, [backgroundUrl, backgroundVolume, bpm, loopBars, scoreId, useCountIn, useMetronome]);
 
-  return { isPlaying, error, play, stop };
+  return { isPlaying, error, bar, play, stop, seekToBar };
 }

@@ -34,7 +34,18 @@ export function ScorePage() {
 
   const page = useScorePageData({ scoreId });
   const { isLoading, error } = page;
-  const { score, numbered, annotations, lyrics, track, setLyrics, setTrack, setEdited, addAnnotation } =
+  const {
+    score,
+    numbered,
+    annotations,
+    lyrics,
+    track,
+    setLyrics,
+    setTrack,
+    setEdited,
+    addAnnotation,
+    removeAnnotations,
+  } =
     page;
   const measures = useMemo(() => buildMeasureMap(numbered), [numbered]);
   const lyricLines = useMemo(
@@ -57,8 +68,11 @@ export function ScorePage() {
     [display.hasChords, display.hasLyrics, lyricLines, musicxml],
   );
 
+  const drawings = annotations.filter((annotation) => annotation.type === "drawing");
+
   const actions = useScoreActions({
     scoreId,
+    score,
     lyrics,
     onLyricsChange: setLyrics,
     onScoreChange: (changed) => setEdited({ id: changed.id, score: changed }),
@@ -66,6 +80,12 @@ export function ScorePage() {
     onTrackChange: setTrack,
     onError: setTrackError,
   });
+
+  // The freehand marks are cleared on the server and taken off the page.
+  const clearDrawings = async () => {
+    await actions.clearDrawings(drawings);
+    removeAnnotations(drawings);
+  };
 
   if (isLoading) {
     return <ScoreLoading />;
@@ -103,6 +123,8 @@ export function ScorePage() {
           display.setIsDrawing(false);
         }}
         onToggleDrawing={() => display.setIsDrawing((current) => !current)}
+        drawingCount={drawings.length}
+        onClearDrawings={() => void clearDrawings()}
       />
 
       <Box

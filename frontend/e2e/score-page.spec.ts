@@ -74,6 +74,31 @@ test.describe("the score page", () => {
     await expect(page.getByRole("button", { name: "D♭", exact: true })).toBeVisible();
   });
 
+  test("the transposition can be undone", async ({ page, request }) => {
+    const scoreId = await seedScore(request);
+
+    await page.goto(`/score/${scoreId}`);
+
+    // The score starts in the key it was written in.
+    await expect(page.getByText("Original key").first()).toBeVisible();
+
+    await page.getByRole("button", { name: "+ semitone" }).click();
+    await expect(page.getByText("+1 semitones")).toBeVisible();
+
+    // The reset puts it back where it was.
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect(page.getByText("+1 semitones")).toBeHidden();
+  });
+
+  test("the instrument the score is written for is shown", async ({ page, request }) => {
+    const scoreId = await seedScore(request);
+
+    await page.goto(`/score/${scoreId}`);
+
+    await expect(page.getByRole("heading", { name: "Show for which instrument" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Piano", exact: true })).toBeVisible();
+  });
+
   test("the lyrics can be hidden and shown again", async ({ page, request }) => {
     const scoreId = await seedScore(request);
 
@@ -116,6 +141,52 @@ test.describe("the score page", () => {
     await expect(page.locator(".annotation-drawing polyline")).toHaveCount(1);
   });
 
+  test("the freehand marks can be cleared", async ({ page, request }) => {
+    const scoreId = await seedScore(request);
+
+    await page.goto(`/score/${scoreId}`);
+    await page.waitForSelector(".staff-view svg");
+
+    await page.getByRole("button", { name: "Draw", exact: true }).click();
+
+    const sheet = page.locator(".staff-view").first();
+    const box = await sheet.boundingBox();
+    if (!box) {
+      throw new Error("the staff view has no box");
+    }
+    await page.mouse.move(box.x + 40, box.y + 40);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 90, box.y + 60, { steps: 8 });
+    await page.mouse.up();
+
+    await expect(page.locator(".annotation-drawing polyline")).toHaveCount(1);
+
+    // The marks can be taken off the score again.
+    await page.getByRole("button", { name: /Clear the marks/ }).click();
+
+    await expect(page.locator(".annotation-drawing polyline")).toHaveCount(0);
+  });
+
+  test("the annotation can be typed into", async ({ page, request }) => {
+    const scoreId = await seedScore(request);
+
+    await page.goto(`/score/${scoreId}`);
+    await page.waitForSelector(".staff-view svg");
+
+    // The note targets sit over the notes of the staff.
+    await page.getByRole("button", { name: "Text", exact: true }).click();
+    await page.locator(".annotation-target").first().click();
+
+    // The dialog takes the typing.
+    const field = page.getByRole("textbox", { name: "Text" });
+    await field.fill("watch the high note");
+    await expect(field).toHaveValue("watch the high note");
+
+    await page.getByRole("button", { name: "Add" }).click();
+
+    await expect(page.locator(".annotation-label")).toHaveText("watch the high note");
+  });
+
   test("the language switches to Chinese", async ({ page }) => {
     await page.goto("/");
 
@@ -136,5 +207,28 @@ test.describe("the score page", () => {
     await expect
       .poll(() => page.locator("body").evaluate((node) => getComputedStyle(node).backgroundColor))
       .not.toBe(before);
+  });
+
+  test("the notes stay readable in the dark theme", async ({ page, request }) => {
+    const scoreId = await seedScore(request);
+
+    await page.goto(`/score/${scoreId}`);
+    await page.waitForSelector(".staff-view svg");
+
+    await page.getByRole("button", { name: "The dark theme" }).click();
+    await page.waitForTimeout(300);
+
+    // The engraving is ink on paper: the notes are not the colour of the
+    // background any more.
+    const ink = await page
+      .locator(".staff-view svg ellipse")
+      .first()
+      .evaluate((node) => getComputedStyle(node).fill);
+    const paper = await page
+      .locator("body")
+      .evaluate((node) => getComputedStyle(node).backgroundColor);
+
+    expect(ink).not.toBe(paper);
+    expect(ink).not.toBe("rgb(0, 0, 0)");
   });
 });

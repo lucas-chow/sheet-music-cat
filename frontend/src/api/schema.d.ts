@@ -149,6 +149,7 @@ export interface ScoreDetailOut {
   accidental_preference: string;
   created_at: string;
   id: string;
+  instrument: string;
   measure_count: number;
   musicxml: string;
   notation: 'staff' | 'numbered';
@@ -163,6 +164,7 @@ export interface ScoreOut {
   accidental_preference: string;
   created_at: string;
   id: string;
+  instrument: string;
   measure_count: number;
   notation: 'staff' | 'numbered';
   target_key: string | null;

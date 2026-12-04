@@ -29,6 +29,7 @@ from app.db.session import get_db_session
 from app.range.analysis import INSTRUMENT_RANGES, analyse_range, suggest_key
 from app.services import exports
 from app.services import scores as service
+from app.transpose.instrument import instrument_of_score
 from app.transpose.instrument import set_instrument as set_instrument_of
 from app.transpose.instrument import sounding_pitch as sounding_pitch_of
 from app.transpose.key import change_key as change_key_of
@@ -50,6 +51,7 @@ class ScoreOut(BaseModel):
     transposition: int
     target_key: str | None
     accidental_preference: str
+    instrument: str
     measure_count: int
     created_at: datetime
     updated_at: datetime
@@ -219,6 +221,7 @@ def _to_out(score) -> ScoreOut:
         transposition=score.transposition,
         target_key=score.target_key,
         accidental_preference=score.accidental_preference,
+        instrument=instrument_of_score(score.musicxml) or "piano",
         measure_count=score.measure_count,
         created_at=score.created_at,
         updated_at=score.updated_at,
@@ -301,10 +304,12 @@ async def transpose_score(
 ) -> ScoreDetailOut:
     """Transpose a score and save the result."""
     score = await service.get_score(session, score_id)
-    semitones = body.transposition or 0
-    moved = transpose_musicxml(score.musicxml, semitones, score.accidental_preference)
+    shift = body.transposition or 0
+    moved = transpose_musicxml(score.musicxml, shift, score.accidental_preference)
     await service.save_musicxml(session, score, moved)
-    await service.save_view_settings(session, score, transposition=semitones)
+    # The transposition is where the score sits, not how far it moved this
+    # time — so a reset can move it back.
+    await service.save_view_settings(session, score, transposition=score.transposition + shift)
     return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=moved)
 
 

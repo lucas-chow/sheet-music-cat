@@ -48,7 +48,7 @@ export function ScoreTools({
       <InspectorPanel
         score={score}
         fifths={fifths}
-        instrument="piano"
+        instrument={score.instrument}
         hasChords={display.hasChords}
         hasLyrics={display.hasLyrics}
         canUndo={actions.canUndo}
@@ -58,6 +58,11 @@ export function ScoreTools({
         onResetTransposition={() => void actions.resetTransposition()}
         onPickKey={(key) => void actions.pickKey(key)}
         onSelectInstrument={(name) => void actions.selectInstrument(name)}
+        isSounding={display.isSounding}
+        onToggleSounding={(value) => {
+          display.setIsSounding(value);
+          void (value ? actions.playSounding(score.instrument) : actions.showWritten());
+        }}
         onToggleChords={display.setHasChords}
         onToggleLyrics={display.setHasLyrics}
         onUndo={actions.undo}
@@ -72,6 +77,7 @@ export function ScoreTools({
         onLyricsChange={onLyricsChange}
         onSaveLyrics={() => void actions.saveLyrics()}
         onNoteChanged={onNoteChanged}
+        onOpenNote={() => display.setPanel("notes")}
       />
     </>
   );

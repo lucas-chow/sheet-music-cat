@@ -21,14 +21,25 @@ interface Props {
   type: AnnotationType;
   /** The user is drawing freehand rather than annotating. */
   isDrawing: boolean;
+  /** How many freehand marks there are to clear. */
+  drawingCount: number;
   /** The user picked another kind. */
   onChange: (type: AnnotationType) => void;
   /** The user started or stopped drawing. */
   onToggleDrawing: () => void;
+  /** The user asked for the freehand marks to be cleared. */
+  onClearDrawings: () => void;
 }
 
 /** The annotation toolbar. */
-export function AnnotationToolbar({ type, isDrawing, onChange, onToggleDrawing }: Props) {
+export function AnnotationToolbar({
+  type,
+  isDrawing,
+  drawingCount,
+  onChange,
+  onToggleDrawing,
+  onClearDrawings,
+}: Props) {
   const { t } = useI18n();
 
   return (
@@ -72,6 +83,11 @@ export function AnnotationToolbar({ type, isDrawing, onChange, onToggleDrawing }
       >
         {t("score.draw")}
       </Button>
+      {drawingCount > 0 && (
+        <Button size="small" variant="outlined" color="inherit" onClick={onClearDrawings}>
+          {t("score.clearDrawings", { count: drawingCount })}
+        </Button>
+      )}
     </Stack>
   );
 }

@@ -60,6 +60,11 @@ export function TransposePanel({
           <Typography variant="h6" color="primary.main">
             {targetKey ?? keyName(fifths)}
           </Typography>
+          {transposition !== 0 && (
+            <Typography variant="caption" color="text.secondary">
+              {transposition > 0 ? `+${transposition}` : transposition} semitones
+            </Typography>
+          )}
         </Box>
       </Stack>
 
