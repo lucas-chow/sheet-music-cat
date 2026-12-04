@@ -51,6 +51,7 @@ async def create_score(
     musicxml: str = "",
     source_filename: str | None = None,
     file_hash: str | None = None,
+    instrument: str = "piano",
 ) -> Score:
     """Store a new score."""
     score = Score(

@@ -221,7 +221,7 @@ def _to_out(score) -> ScoreOut:
         transposition=score.transposition,
         target_key=score.target_key,
         accidental_preference=score.accidental_preference,
-        instrument=instrument_of_score(score.musicxml) or "piano",
+        instrument=score.instrument or instrument_of_score(score.musicxml) or "piano",
         measure_count=score.measure_count,
         created_at=score.created_at,
         updated_at=score.updated_at,
@@ -384,6 +384,8 @@ async def set_instrument(
     score = await service.get_score(session, score_id)
     moved = set_instrument_of(score.musicxml, body.instrument)
     await service.save_musicxml(session, score, moved)
+    score.instrument = body.instrument
+    await session.flush()
     return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=moved)
 
 

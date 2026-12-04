@@ -28,6 +28,9 @@ class Score(Base, TimestampMixin):
     transposition: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     target_key: Mapped[str | None] = mapped_column(String(16), nullable=True)
     accidental_preference: Mapped[str] = mapped_column(String(8), nullable=False, default="auto")
+    # The instrument the score is written for. A concert instrument has no
+    # transpose element, so the score has to remember it (PRJ-MUS-12).
+    instrument: Mapped[str] = mapped_column(String(16), nullable=False, default="piano")
 
     measure_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 

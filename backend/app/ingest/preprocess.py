@@ -68,17 +68,28 @@ def _remove_watermark(image):
 
 
 def _skew_angle(image) -> float:
-    """The angle the text lines are off by, in degrees."""
+    """The angle the lines of the score are off by, in degrees.
+
+    The page is measured small, and the angle that makes the horizontal
+    projection sharpest is the one where the lines of the score are level: a
+    level page gives a projection of sharp peaks, a tilted one smears them.
+    """
     import cv2
     import numpy as np
 
-    coordinates = np.column_stack(np.where(image < 128))
-    if len(coordinates) < 10:
+    small = cv2.resize(image, (0, 0), fx=0.2, fy=0.2, interpolation=cv2.INTER_AREA)
+    if small.size == 0:
         return 0.0
-    angle = cv2.minAreaRect(coordinates.astype(np.float32))[-1]
-    if angle > 45:
-        angle = 90 - angle
-    return float(angle)
+    best_angle = 0.0
+    best_score = -1.0
+    for angle in np.arange(-5.0, 5.01, 0.25):
+        rotated = _rotate(small, float(angle))
+        projection = rotated.sum(axis=1).astype("float64")
+        score = float(np.var(np.diff(projection)))
+        if score > best_score:
+            best_angle = float(angle)
+            best_score = score
+    return best_angle
 
 
 def _rotate(image, angle: float):
