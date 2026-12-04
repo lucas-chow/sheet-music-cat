@@ -119,3 +119,32 @@ async def test_the_original_file_of_a_score_that_is_not_there_is_refused(
 ) -> None:
     response = await client.get("/api/v1/scores/sco_nothing/source")
     assert response.status_code == 404
+
+
+async def test_the_warnings_carry_what_the_checker_found(
+    client: AsyncClient, work_dir: Path, no_recognition: None
+) -> None:
+    """A warning says what kind of problem it is and where it is."""
+    score_id = await _upload(client, "notes.pdf", MINIMAL_PDF)
+    # The raw recognition is what the correction interface reads.
+    response = await client.get(f"/api/v1/scores/{score_id}/ocr")
+    assert response.status_code == 200
+    assert response.json()["warnings"] == []
+
+
+async def test_a_warning_of_an_unknown_kind_is_shown_as_a_structure(
+    client: AsyncClient, work_dir: Path, no_recognition: None, db_session
+) -> None:
+    from app.services import scores as service
+
+    score_id = await _upload(client, "notes.pdf", MINIMAL_PDF)
+    await service.store_raw_recognition(
+        db_session,
+        score_id,
+        {"notes": [], "warnings": [{"kind": "something_new", "detail": "a problem"}]},
+    )
+    await db_session.commit()
+
+    response = await client.get(f"/api/v1/scores/{score_id}/ocr")
+    warnings = response.json()["warnings"]
+    assert warnings == [{"kind": "structure", "detail": "a problem", "measure": None}]

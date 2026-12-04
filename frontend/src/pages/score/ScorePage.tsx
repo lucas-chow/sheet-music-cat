@@ -11,12 +11,12 @@ import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { AppShell } from "../../components/AppShell";
-import { useI18n } from "../../contexts/I18nContext";
 import { buildMeasureMap } from "../../adapters/measures";
 import { displayMusicxml } from "../../utils/musicxmlDisplay";
 import { lyricsByNote } from "../../utils/musicxmlLyrics";
 import { ScoreError, ScoreLoading, ScoreNotFound } from "./ScorePageStates";
 import { ScoreHeader } from "./ScoreHeader";
+import { ScorePanels } from "./ScorePanels";
 import { ScoreTabRow } from "./ScoreTabRow";
 import { ScoreTools } from "./ScoreTools";
 import { ScoreWorkspace } from "./ScoreWorkspace";
@@ -27,7 +27,6 @@ import { useScorePageData } from "./useScorePageData";
 
 /** The score page. */
 export function ScorePage() {
-  const { t } = useI18n();
   const { scoreId } = useParams();
   const display = useScoreDisplay();
   const [trackError, setTrackError] = useState<string | null>(null);
@@ -100,8 +99,6 @@ export function ScorePage() {
   return (
     <AppShell
       title={score.title ?? score.id}
-      subtitle={t("library.measures", { count: score.measure_count })}
-      onBack={() => window.history.back()}
       onExport={() => void actions.exportMusicXml()}
     >
       <ScoreHeader
@@ -136,37 +133,50 @@ export function ScorePage() {
           flexDirection: { xs: "column", md: "row" },
         }}
       >
-        <ScoreWorkspace
-          score={score}
-          view={display.view}
-          staffMusicxml={staffMusicxml}
-          numbered={numbered}
-          numberedLyrics={display.hasLyrics ? numberedLyrics : undefined}
-          measures={measures}
-          annotations={annotations}
-          isAnnotating={!display.isDrawing}
-          isDrawing={display.isDrawing}
-          annotationType={display.annotationType}
-          backgroundUrl={track?.url ?? null}
-          backgroundName={track?.name ?? null}
-          trackError={trackError}
-          onBackgroundUpload={(file) => void actions.uploadBackground(file)}
-          onBackgroundRemove={() => void actions.removeBackground()}
-          onTempoChange={display.setTempo}
-          onAddAnnotation={(annotation) => void actions.addAnnotation(annotation)}
-        />
+        <Box sx={{ display: "flex", flexDirection: "column", flexGrow: 1, minWidth: 0 }}>
+          <ScoreWorkspace
+            score={score}
+            view={display.view}
+            staffMusicxml={staffMusicxml}
+            numbered={numbered}
+            numberedLyrics={display.hasLyrics ? numberedLyrics : undefined}
+            measures={measures}
+            annotations={annotations}
+            isAnnotating={!display.isDrawing}
+            isDrawing={display.isDrawing}
+            annotationType={display.annotationType}
+            backgroundUrl={track?.url ?? null}
+            backgroundName={track?.name ?? null}
+            trackError={trackError}
+            onBackgroundUpload={(file) => void actions.uploadBackground(file)}
+            onBackgroundRemove={() => void actions.removeBackground()}
+            onTempoChange={display.setTempo}
+            onAddAnnotation={(annotation) => void actions.addAnnotation(annotation)}
+          />
 
-        <ScoreTools
-          score={score}
-          fifths={numbered?.fifths ?? 0}
-          lyrics={lyrics}
-          measures={measures}
-          display={display}
-          actions={actions}
-          onLyricsChange={setLyrics}
-          onNoteChanged={() => setEdited({ id: score.id, score })}
-        />
-      </Box>
-    </AppShell>
-  );
-}
+          {/* The panels the user works on are under the score, not beside it:
+              they need the width of the sheet, not the width of a column. */}
+          <ScorePanels
+            panel={display.panel === "practice" ? null : display.panel}
+            scoreId={score.id}
+            sourceFilename={score.source_filename}
+            pageCount={score.page_count}
+            lyrics={lyrics}
+            noteIds={[...measures.keys()]}
+            onLyricsChange={setLyrics}
+            onSaveLyrics={() => void actions.saveLyrics()}
+            onNoteChanged={() => setEdited({ id: score.id, score })}
+            onOpenNote={() => display.setPanel("notes")}
+          />
+        </Box>
+
+          <ScoreTools
+            score={score}
+            fifths={numbered?.fifths ?? 0}
+            display={display}
+            actions={actions}
+            />
+        </Box>
+      </AppShell>
+    );
+  }

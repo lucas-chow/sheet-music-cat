@@ -11,12 +11,21 @@ export function formatDateTime(isoTimestamp: string): string {
   return DATE_TIME_FORMAT.format(new Date(isoTimestamp));
 }
 
-/** Format a UTC timestamp as a Hong Kong date. */
+/**
+ * Format a UTC timestamp as a Hong Kong date.
+ *
+ * A timestamp that is missing or unreadable is shown as a dash, because
+ * formatting an invalid date throws.
+ */
 export function formatDate(isoTimestamp: string): string {
+  const date = new Date(isoTimestamp);
+  if (!isoTimestamp || Number.isNaN(date.getTime())) {
+    return "-";
+  }
   return new Intl.DateTimeFormat("en-HK", {
     dateStyle: "medium",
     timeZone: "Asia/Hong_Kong",
-  }).format(new Date(isoTimestamp));
+  }).format(date);
 }
 
 /** Show an empty value as a dash (DEV-FMT-06). */

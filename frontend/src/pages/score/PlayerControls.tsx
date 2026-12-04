@@ -4,12 +4,22 @@
  * The play button, where the music is, the metronome, the count-in and the
  * loop sit together, so they are one part — the player passes them what they
  * need and they draw themselves.
+ *
+ * The loop is one slider with two thumbs: the bars it runs from and to are
+ * chosen together, which is what a loop is. The numbers are shown beside it,
+ * so the range is not only felt but read.
  */
 
 import { Box, Button, IconButton, Slider, Stack, Tooltip, Typography } from "@mui/material";
 
 import { useI18n } from "../../contexts/I18nContext";
-import { LoopIcon, MetronomeIcon, PlayIcon, StopIcon } from "../../components/icons";
+import {
+  LoopIcon,
+  MetronomeIcon,
+  PlayIcon,
+  PreviousBarIcon,
+  StopIcon,
+} from "../../components/icons";
 
 interface Props {
   /** The score is playing. */
@@ -64,11 +74,8 @@ export function PlayerControls({
             size="small"
             onClick={() => onSeek(Math.max(1, bar - 1))}
             aria-label={t("player.previousBar")}
-            sx={{ borderRadius: 1, border: "1px solid", borderColor: "divider" }}
           >
-            <Box component="span" sx={{ fontSize: "0.8rem", lineHeight: 1 }}>
-              ◀◀
-            </Box>
+            <PreviousBarIcon fontSize="small" />
           </IconButton>
         </Tooltip>
 
@@ -76,18 +83,18 @@ export function PlayerControls({
           color="primary"
           onClick={onTogglePlay}
           aria-label={isPlaying ? t("player.stop") : t("player.play")}
-          sx={{
-            width: 44,
-            height: 44,
+          sx={(theme) => ({
+            width: theme.spacing(6),
+            height: theme.spacing(6),
             bgcolor: "primary.main",
             color: "primary.contrastText",
             "&:hover": { bgcolor: "primary.dark" },
-          }}
+          })}
         >
           {isPlaying ? <StopIcon /> : <PlayIcon />}
         </IconButton>
 
-        <Box sx={{ minWidth: "6.5rem" }}>
+        <Box sx={{ minWidth: (theme) => theme.spacing(13) }}>
           <Typography variant="body2" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
             {t("player.bar", { bar })}
           </Typography>
@@ -96,7 +103,7 @@ export function PlayerControls({
           </Typography>
         </Box>
 
-        <Box sx={{ flexGrow: 1, minWidth: 80, px: 1 }}>
+        <Box sx={{ flexGrow: 1, minWidth: (theme) => theme.spacing(10), px: 1 }}>
           <Slider
             size="small"
             value={Math.min(Math.max(bar, 1), lastBar)}
@@ -141,44 +148,33 @@ export function PlayerControls({
         >
           {t("player.loop")}
         </Button>
-
-        {loopBars && (
-          <>
-            <Typography variant="caption" color="text.secondary">
-              {t("player.loopFrom")}
-            </Typography>
-            <Box sx={{ width: "3.5rem" }}>
-              <Slider
-                size="small"
-                value={loopBars[0]}
-                min={1}
-                max={lastBar}
-                onChange={(_event, value) => {
-                  const from = Array.isArray(value) ? value[0] : value;
-                  onLoopChange([from, loopBars[1]]);
-                }}
-                aria-label={t("player.loopFrom")}
-              />
-            </Box>
-            <Typography variant="caption" color="text.secondary">
-              {t("player.loopTo")}
-            </Typography>
-            <Box sx={{ width: "3.5rem" }}>
-              <Slider
-                size="small"
-                value={loopBars[1]}
-                min={1}
-                max={lastBar}
-                onChange={(_event, value) => {
-                  const to = Array.isArray(value) ? value[0] : value;
-                  onLoopChange([loopBars[0], to]);
-                }}
-                aria-label={t("player.loopTo")}
-              />
-            </Box>
-          </>
-        )}
       </Stack>
+
+      {loopBars && (
+        <Stack
+          direction="row"
+          sx={{ alignItems: "center", flexWrap: "wrap", gap: 1.5, rowGap: 1 }}
+        >
+          <Typography variant="caption" color="text.secondary">
+            {t("player.loopFrom")}
+          </Typography>
+          <Box sx={{ flexGrow: 1, minWidth: (theme) => theme.spacing(20), maxWidth: 480 }}>
+            <Slider
+              size="small"
+              value={loopBars}
+              min={1}
+              max={lastBar}
+              onChange={(_event, value) => onLoopChange([value[0], value[1]])}
+              valueLabelDisplay="auto"
+              getAriaValueText={(value) => t("player.loopBar", { bar: value })}
+              aria-label={t("player.loopRange")}
+            />
+          </Box>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+            {t("player.loopBars", { from: loopBars[0], to: loopBars[1] })}
+          </Typography>
+        </Stack>
+      )}
     </Stack>
   );
 }

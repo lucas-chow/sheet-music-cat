@@ -57,7 +57,19 @@ async def run_recognition(job_id: str, source_path: Path, notation: Notation) ->
                     session, await service.get_score(session, job.score_id), musicxml
                 )
                 await service.store_raw_recognition(
-                    session, job.score_id, {**raw, "warnings": [issue.detail for issue in issues]}
+                    session,
+                    job.score_id,
+                    {
+                        **raw,
+                        "warnings": [
+                            {
+                                "kind": issue.kind,
+                                "measure": issue.measure,
+                                "detail": issue.detail,
+                            }
+                            for issue in issues
+                        ],
+                    },
                 )
             job.status = JobStatus.DONE.value
             job.stage = JobStage.SAVE.value

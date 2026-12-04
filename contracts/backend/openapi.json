@@ -680,7 +680,7 @@
           },
           "warnings": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/OcrWarningOut"
             },
             "title": "Warnings",
             "type": "array"
@@ -691,6 +691,36 @@
           "notes"
         ],
         "title": "OcrResultOut",
+        "type": "object"
+      },
+      "OcrWarningOut": {
+        "description": "One problem the grammar checker reported.",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "measure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measure"
+          }
+        },
+        "required": [
+          "kind",
+          "detail"
+        ],
+        "title": "OcrWarningOut",
         "type": "object"
       },
       "Page_ScoreOut_": {
@@ -799,6 +829,11 @@
             ],
             "title": "Notation",
             "type": "string"
+          },
+          "page_count": {
+            "default": 0,
+            "title": "Page Count",
+            "type": "integer"
           },
           "source_filename": {
             "anyOf": [

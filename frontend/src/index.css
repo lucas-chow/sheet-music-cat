@@ -6,6 +6,12 @@
  * dots above and below that mark the octave, and the lyrics under the
  * notes they belong to. The colours come from the theme, so the sheet
  * follows the light and the dark theme (DEV-UI-01).
+ *
+ * The sizes in this file are the sizes of the printed page — the width of a
+ * digit, the height of an octave dot, the gap between two staves — and not
+ * the sizes of the interface. They are the engraving's own measurements, so
+ * they are written down here rather than taken from the theme: the theme
+ * holds the sizes of the interface, and the page is not the interface.
  */
 
 .numbered-view {
@@ -183,7 +189,11 @@
   color: var(--mui-palette-primary-main);
 }
 
-/* The correction view: the page image and the boxes over it. */
+/* The correction view: the page image and the boxes over it.
+
+   The sizes here are the sizes of the printed page, not the sizes of the
+   interface: the boxes are placed in percentages of the picture, so they
+   stay on their notes when the picture is scaled down to fit the panel. */
 .correction-image {
   position: relative;
   display: inline-block;
@@ -199,6 +209,9 @@
   position: absolute;
   border: 2px solid var(--mui-palette-success-main);
   cursor: pointer;
+  /* The box is a button now, so it takes the pointer and the keyboard. */
+  padding: 0;
+  background: transparent;
 }
 
 .correction-box.is-low {
