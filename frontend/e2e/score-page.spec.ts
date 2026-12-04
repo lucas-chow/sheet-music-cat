@@ -4,7 +4,7 @@
 
 import { expect, test } from "@playwright/test";
 
-import { seedScore } from "./fixtures";
+import { seedScore, seedUploadedScore } from "./fixtures";
 
 test.describe("the score page", () => {
   test("engraves the staff and shows the lyrics under the notes", async ({ page, request }) => {
@@ -295,5 +295,39 @@ test.describe("the score page", () => {
 
     expect(ink).not.toBe(paper);
     expect(ink).not.toBe("rgb(0, 0, 0)");
+  });
+
+  test("the score can be renamed", async ({ page, request }) => {
+    const scoreId = await seedScore(request);
+
+    await page.goto(`/score/${scoreId}`);
+
+    await page.getByRole("button", { name: "Rename the score" }).click();
+    await page.getByLabel("Rename the score").fill("My Song");
+    await page.getByLabel("Rename the score").press("Enter");
+
+    await expect(page.getByRole("main").getByRole("heading", { name: "My Song" })).toBeVisible();
+
+    // The name is kept on the server, so it is there when the page is
+    // opened again.
+    await page.reload();
+    await expect(page.getByRole("main").getByRole("heading", { name: "My Song" })).toBeVisible();
+  });
+
+  test("the uploaded file is shown beside the page that was read", async ({ page, request }) => {
+    const scoreId = await seedUploadedScore(request);
+
+    await page.goto(`/score/${scoreId}`);
+    await page.getByRole("tab", { name: "Corrections" }).click();
+
+    // The page the recognition read.
+    await expect(page.locator(".correction-image img")).toBeVisible();
+
+    // The file the score was uploaded from.
+    await page.getByRole("button", { name: "The uploaded file" }).click();
+    await expect(page.locator(".correction-image img")).toHaveAttribute(
+      "src",
+      /\/scores\/.+\/source$/,
+    );
   });
 });

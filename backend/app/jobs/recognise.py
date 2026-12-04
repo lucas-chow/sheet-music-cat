@@ -10,6 +10,7 @@ import logging
 from pathlib import Path
 from xml.etree import ElementTree
 
+from app.convert.note_ids import with_note_ids
 from app.convert.numbered import NumberedScore, numbered_to_musicxml
 from app.core.config import settings
 from app.core.errors import RecognitionError
@@ -42,7 +43,10 @@ async def run_recognition(job_id: str, source_path: Path, notation: Notation) ->
             await _record_pages(session, job, prepared)
             await _record(session, job, stage=JobStage.RECOGNISE, progress=0.3)
 
-            musicxml, raw = await _recognise(prepared, notation, work_dir)
+            # The recognition runs an engine in a subprocess, which takes
+            # minutes; it is given a thread of its own so the server keeps
+            # answering while it works.
+            musicxml, raw = await asyncio.to_thread(_recognise, prepared, notation, work_dir)
             await _record(session, job, stage=JobStage.ASSEMBLE, progress=0.7)
 
             issues = await asyncio.to_thread(check_score, musicxml)
@@ -118,7 +122,9 @@ def _recognise_staff(prepared, work_dir: Path) -> tuple[str, dict]:
     for page in prepared.pages:
         musicxml = engines.recognise(engine, page.path, work_dir / "omr")
         parts.append(musicxml)
-    return _join_parts(parts), {}
+    # The engine writes the music, not the bookkeeping: the notes get their
+    # ids here, so the annotations and the lyrics can bind to them.
+    return with_note_ids(_join_parts(parts)), {}
 
 
 def _recognise_numbered(prepared, work_dir: Path) -> tuple[str, dict]:

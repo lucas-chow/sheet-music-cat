@@ -6,6 +6,7 @@ uses them (DEV-API-05).
 
 import asyncio
 from datetime import datetime
+from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Response
@@ -55,6 +56,8 @@ class ScoreOut(BaseModel):
     measure_count: int
     created_at: datetime
     updated_at: datetime
+    #: The name of the file the score was uploaded from, if it was uploaded.
+    source_filename: str | None = None
 
     @field_serializer("created_at", "updated_at")
     def _utc(self, value: datetime) -> str:
@@ -80,6 +83,12 @@ class MusicXmlIn(BaseModel):
     """The corrected MusicXML of a score."""
 
     musicxml: str
+
+
+class TitleIn(BaseModel):
+    """The name the user gives a score."""
+
+    title: str = Field(default="", max_length=255)
 
 
 class AnnotationOut(BaseModel):
@@ -225,6 +234,7 @@ def _to_out(score) -> ScoreOut:
         measure_count=score.measure_count,
         created_at=score.created_at,
         updated_at=score.updated_at,
+        source_filename=score.source_filename,
     )
 
 
@@ -267,6 +277,22 @@ async def save_score(
     score = await service.get_score(session, score_id)
     await service.save_musicxml(session, score, body.musicxml)
     return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=score.musicxml)
+
+
+@router.put(
+    "/{score_id}/title",
+    response_model=ScoreOut,
+    dependencies=[Depends(require_same_origin)],
+)
+async def rename_score(
+    score_id: str,
+    body: TitleIn,
+    session: AsyncSession = Depends(get_db_session),
+) -> ScoreOut:
+    """Give the score the name the user wants."""
+    score = await service.get_score(session, score_id)
+    await service.save_title(session, score, body.title)
+    return _to_out(score)
 
 
 @router.put(
@@ -326,6 +352,31 @@ async def get_page_image(
     if not path.exists():
         raise NotFoundError(f"The page is not there any more: {page_number}")
     return FileResponse(path, media_type="image/png")
+
+
+@router.get("/{score_id}/source")
+async def get_source_file(
+    score_id: str,
+    session: AsyncSession = Depends(get_db_session),
+) -> FileResponse:
+    """The file the score was uploaded from, as it was.
+
+    The correction interface shows this beside the page it read, so the user
+    can see what was uploaded against what was recognised.
+    """
+    score = await service.get_score(session, score_id)
+    path = await service.get_source(session, score)
+    return FileResponse(path, media_type=_media_type_of(path))
+
+
+def _media_type_of(path: Path) -> str:
+    """The media type of an uploaded file."""
+    return {
+        ".pdf": "application/pdf",
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+    }.get(path.suffix.lower(), "application/octet-stream")
 
 
 @router.get("/{score_id}/ocr", response_model=OcrResultOut)

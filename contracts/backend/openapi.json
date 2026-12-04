@@ -800,6 +800,17 @@
             "title": "Notation",
             "type": "string"
           },
+          "source_filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Filename"
+          },
           "target_key": {
             "anyOf": [
               {
@@ -888,6 +899,17 @@
             "title": "Notation",
             "type": "string"
           },
+          "source_filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Filename"
+          },
           "target_key": {
             "anyOf": [
               {
@@ -942,6 +964,19 @@
           "updated_at"
         ],
         "title": "ScoreOut",
+        "type": "object"
+      },
+      "TitleIn": {
+        "description": "The name the user gives a score.",
+        "properties": {
+          "title": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "TitleIn",
         "type": "object"
       },
       "TrackOut": {
@@ -2166,6 +2201,100 @@
           }
         },
         "summary": "Get Sounding Pitch",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}/source": {
+      "get": {
+        "description": "The file the score was uploaded from, as it was.\n\nThe correction interface shows this beside the page it read, so the user\ncan see what was uploaded against what was recognised.",
+        "operationId": "get_source_file_api_v1_scores__score_id__source_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Source File",
+        "tags": [
+          "scores"
+        ]
+      }
+    },
+    "/api/v1/scores/{score_id}/title": {
+      "put": {
+        "description": "Give the score the name the user wants.",
+        "operationId": "rename_score_api_v1_scores__score_id__title_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "score_id",
+            "required": true,
+            "schema": {
+              "title": "Score Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TitleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rename Score",
         "tags": [
           "scores"
         ]

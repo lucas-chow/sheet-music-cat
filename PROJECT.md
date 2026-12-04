@@ -100,7 +100,7 @@ A score keeps three layers of data, none of which overwrites another:
 | Item | Description |
 |------|------|
 | Sample collection | Already have 12 (4 numbered notation, 4 single-melody staff, 4 piano grand staves; see Appendix B); target is 20. The numbered-notation samples come from 2 sources, enough for an initial feasibility assessment; more sources will be added later |
-| OMR engine bake-off | Compare Audiveris / oemer / homr; write results to `docs/omr-evaluation.md` |
+| OMR engine bake-off | **homr chosen** — pure Python on ONNX Runtime, no Java virtual machine; results in `docs/omr-evaluation.md` |
 | OMR stress test | Test each engine with a handwriting-style font (Can't Help Falling in Love), a small low-resolution image (Castle in the Sky), and a sample with a website watermark; record failure modes |
 | PDF type check | **Initial check done (3 PDFs)**: 2 are digitally native staff notation (with music-font text and vector paths), 1 is a pure image PDF; all 4 numbered-notation samples are website-downloaded images with no usable text layer. Conclusions in Appendix B |
 | Numbered notation feasibility | Use the 4 real numbered-notation samples as a validation set: measure the gap between a detector trained on synthetic data and real scores, and pre-assess whether Phase 3 needs the Vision LLM fallback (go / no-go criteria in §4.3); if digitally native numbered-notation PDFs become available later, re-evaluate direct parsing |
@@ -160,7 +160,7 @@ A score keeps three layers of data, none of which overwrites another:
 
 ### 4.2 Staff OMR
 - Use off-the-shelf engines that output MusicXML; do not train from scratch.
-- Candidates: **Audiveris** (Java), **oemer**, **homr** (Python). Wrap them with an adapter so they can be swapped.
+- **Chosen: homr** — pure Python, runs on ONNX Runtime, so no Java virtual machine is needed. **oemer** stays as the alternative. Both sit behind an adapter so they can be swapped.
 
 ### 4.3 Numbered-notation ML (this project's focus and hardest part)
 There is currently no mature open-source numbered-notation OMR, so we build the pipeline ourselves.
@@ -338,6 +338,9 @@ there into the frontend's TypeScript types — the table below is the intent, no
 | GET | `/api/v1/scores/{id}` | Fetch MusicXML and metadata |
 | PUT | `/api/v1/scores/{id}` | Save the corrected version |
 | PUT | `/api/v1/scores/{id}/view` | Save display settings |
+| PUT | `/api/v1/scores/{id}/title` | Rename the score |
+| GET | `/api/v1/scores/{id}/source` | The file the score was uploaded from |
+| GET | `/api/v1/scores/{id}/pages/{page}` | One prepared page, as the correction interface shows it |
 | POST | `/api/v1/scores/{id}/transpose` | Transpose |
 | GET | `/api/v1/scores/{id}/ocr` | Fetch raw OCR results (bbox, confidence, warnings) |
 | GET | `/api/v1/scores/{id}/range-suggestion` | Return a suggested key for the given range |
@@ -358,7 +361,7 @@ there into the frontend's TypeScript types — the table below is the intent, no
 | Backend | Python + FastAPI | Single machine; background jobs run outside the request |
 | Packaging | uv, one root `pyproject.toml` | The backend and the ML pipeline share the lock file |
 | Containers | Docker Compose, `linux/arm64` | Both the Mac mini and the DGX Spark are ARM64; the API binds to `127.0.0.1` |
-| Staff OMR | Audiveris / oemer / homr | Decided after Phase 0 |
+| Staff OMR | homr (chosen) / oemer | Pure Python on ONNX Runtime — no JVM in the image |
 | Numbered-notation ML | YOLO (recommended) / CNN classification / CRNN | The geometric assembly logic must be written by hand |
 | Synthetic data | GNU LilyPond + the numbered-notation generator | Generates the training set and ground truth |
 | Text OCR | PaddleOCR | Lyrics, title; extracts character bboxes |
@@ -370,7 +373,7 @@ there into the frontend's TypeScript types — the table below is the intent, no
 | PDF handling | PyMuPDF (render images, read text layer and vector paths) / pdf2image | Classify the PDF type on upload; staff PDFs are rendered to images before OMR; only digital numbered-notation PDFs are parsed directly |
 | Database / storage | SQLite + local `data/` | |
 
-> The versions, licenses, and maintenance status of each library must be re-confirmed in Phase 0. Audiveris is AGPL: the impact is small for local personal use, but if it ever becomes a hosted service it must be re-evaluated.
+> The versions, licenses, and maintenance status of each library must be re-confirmed in Phase 0. homr and PyMuPDF are AGPL: the impact is small for local personal use, but if they ever become part of a hosted service they must be re-evaluated.
 
 ---
 
