@@ -97,4 +97,4 @@ def test_transposing_the_key_uses_the_minimum_change() -> None:
 
 def test_the_key_name_is_readable() -> None:
     assert key_name(0) == "C"
-    assert key_name(-3) == "Eb"
+    assert key_name(-3) == "E♭"

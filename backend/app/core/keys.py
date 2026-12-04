@@ -16,31 +16,15 @@ TONIC_BY_FIFTHS: dict[int, str] = {
     3: "A",
     4: "E",
     5: "B",
-    6: "F#",
+    6: "F♯",
+    7: "C♯",
     -1: "F",
-    -2: "Bb",
-    -3: "Eb",
-    -4: "Ab",
-    -5: "Db",
-    -6: "Gb",
-    -7: "Cb",
-}
-
-#: The fifths count of every key, by the pitch class of its tonic — the sharp
-#: spelling and the flat spelling of the same tonic.
-TONIC_FIFTHS_SHARP: dict[int, int] = {
-    0: 0,
-    1: 7,
-    2: 2,
-    3: 8,
-    4: 4,
-    5: -1,
-    6: 6,
-    7: 1,
-    8: 8,
-    9: 3,
-    10: 10,
-    11: 5,
+    -2: "B♭",
+    -3: "E♭",
+    -4: "A♭",
+    -5: "D♭",
+    -6: "G♭",
+    -7: "C♭",
 }
 
 #: The same, spelled with flats.
@@ -59,9 +43,44 @@ TONIC_FIFTHS_FLAT: dict[int, int] = {
     11: -7,
 }
 
+#: The fifths count of every key, by the pitch class of its tonic — the sharp
+#: spelling. Only real key signatures are here: a key runs from seven flats to
+#: seven sharps, so A sharp major and D sharp major are spelled as their
+#: enharmonic flats instead.
+TONIC_FIFTHS_SHARP: dict[int, int] = {
+    0: 0,
+    1: 7,
+    2: 2,
+    3: -3,
+    4: 4,
+    5: -1,
+    6: 6,
+    7: 1,
+    8: -4,
+    9: 3,
+    10: -2,
+    11: 5,
+}
+
+#: The lowest and the highest fifths count a key signature can have.
+MINIMUM_FIFTHS = -7
+MAXIMUM_FIFTHS = 7
+
+
+def normalise_fifths(fifths: int) -> int:
+    """Bring a fifths count into the range a key signature can have.
+
+    A key signature is a position on the circle of fifths, so it runs from
+    seven flats to seven sharps. A score that carries anything else — an
+    imported file, or one left behind by an earlier version — is brought back
+    into the range instead of crashing the music that reads it.
+    """
+    return max(MINIMUM_FIFTHS, min(MAXIMUM_FIFTHS, fifths))
+
 
 def key_alterations(fifths: int) -> dict[str, int]:
     """The alteration of every letter in the key signature."""
+    fifths = normalise_fifths(fifths)
     alters = dict.fromkeys(LETTERS, 0)
     if fifths > 0:
         for letter in SHARP_ORDER[:fifths]:
@@ -74,7 +93,7 @@ def key_alterations(fifths: int) -> dict[str, int]:
 
 def tonic_letter(fifths: int) -> str:
     """The letter of the tonic, without its accidental."""
-    return TONIC_BY_FIFTHS[fifths][0]
+    return TONIC_BY_FIFTHS[normalise_fifths(fifths)][0]
 
 
 def scale_letters(fifths: int) -> tuple[str, ...]:
@@ -104,6 +123,7 @@ def transpose_fifths(fifths: int, semitones: int) -> int:
     rule. A tie goes to the sharp side when the music moves up and to the flat
     side when it moves down.
     """
+    fifths = normalise_fifths(fifths)
     new_pitch_class = (tonic_pitch_class(fifths) + semitones) % 12
     sharp = TONIC_FIFTHS_SHARP[new_pitch_class]
     flat = TONIC_FIFTHS_FLAT[new_pitch_class]
@@ -118,4 +138,5 @@ def transpose_fifths(fifths: int, semitones: int) -> int:
 
 def key_name(fifths: int) -> str:
     """The name of the key, for the interface."""
-    return TONIC_BY_FIFTHS.get(fifths, f"C({fifths})")
+    known = normalise_fifths(fifths)
+    return TONIC_BY_FIFTHS.get(known, f"C({fifths})")
