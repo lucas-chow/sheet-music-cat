@@ -51,6 +51,8 @@ export function BackgroundTrackControls({ name, volume, onVolumeChange, onUpload
 
       <Button size="small" variant="outlined" component="label" startIcon={<UploadIcon />}>
         {name ? t("player.backgroundReplace") : t("player.backgroundUpload")}
+        {/* The browser's own file picker: MUI has none, so the input is
+            hidden inside the button (see the DEV-UI-03 override). */}
         <input
           hidden
           type="file"

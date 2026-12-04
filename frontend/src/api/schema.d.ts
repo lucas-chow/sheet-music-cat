@@ -127,7 +127,13 @@ export interface OcrNoteOut {
 export interface OcrResultOut {
   notes: OcrNoteOut[];
   score_id: string;
-  warnings?: string[];
+  warnings?: OcrWarningOut[];
+}
+
+export interface OcrWarningOut {
+  detail: string;
+  kind: string;
+  measure?: string | null;
 }
 
 export interface Page_ScoreOut_ {
@@ -153,6 +159,7 @@ export interface ScoreDetailOut {
   measure_count: number;
   musicxml: string;
   notation: 'staff' | 'numbered';
+  page_count?: number;
   source_filename?: string | null;
   target_key: string | null;
   title: string | null;

@@ -68,6 +68,8 @@ class ScoreDetailOut(ScoreOut):
     """One score, with its corrected MusicXML."""
 
     musicxml: str
+    #: How many pages the score has.
+    page_count: int = 0
 
 
 class ViewSettingsIn(BaseModel):
@@ -144,12 +146,20 @@ class OcrNoteOut(BaseModel):
     bbox: list[int] | None
 
 
+class OcrWarningOut(BaseModel):
+    """One problem the grammar checker reported."""
+
+    kind: str
+    detail: str
+    measure: str | None = None
+
+
 class OcrResultOut(BaseModel):
     """The raw recognition result of a score."""
 
     score_id: str
     notes: list[OcrNoteOut]
-    warnings: list[str] = Field(default_factory=list)
+    warnings: list[OcrWarningOut] = Field(default_factory=list)
 
 
 class NumberedNoteOut(BaseModel):
@@ -260,7 +270,8 @@ async def get_score(
 ) -> ScoreDetailOut:
     """One score, with its corrected MusicXML."""
     score = await service.get_score(session, score_id)
-    return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=score.musicxml)
+    pages = await service.count_pages(session, score_id)
+    return ScoreDetailOut(**_to_out(score).model_dump(), musicxml=score.musicxml, page_count=pages)
 
 
 @router.put(
@@ -400,7 +411,26 @@ async def get_ocr_result(
         )
         for note in payload.get("notes", [])
     ]
-    return OcrResultOut(score_id=score_id, notes=notes, warnings=payload.get("warnings", []))
+    warnings = [
+        OcrWarningOut(
+            kind=_warning_kind(warning.get("kind")),
+            detail=warning.get("detail", ""),
+            measure=warning.get("measure"),
+        )
+        for warning in payload.get("warnings", [])
+    ]
+    return OcrResultOut(score_id=score_id, notes=notes, warnings=warnings)
+
+
+def _warning_kind(kind: str | None) -> str:
+    """The kind of a warning, when it is one the interface knows.
+
+    The checker has three kinds; anything else is shown as a matter of
+    structure, so the interface never shows a key it has no words for.
+    """
+    if kind in {"beat_count", "pitch_jump", "structure"}:
+        return kind
+    return "structure"
 
 
 @router.post(

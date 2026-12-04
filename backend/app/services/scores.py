@@ -176,6 +176,16 @@ async def get_page(session: AsyncSession, score_id: str, page_number: int) -> Sc
     return page
 
 
+async def count_pages(session: AsyncSession, score_id: str) -> int:
+    """How many pages a score has."""
+    result = await session.execute(
+        select(func.count())
+        .select_from(ScoreFile)
+        .where(ScoreFile.score_id == score_id, ScoreFile.kind == "preprocessed")
+    )
+    return result.scalar_one()
+
+
 async def get_raw_recognition(session: AsyncSession, score_id: str) -> dict | None:
     """The most recent raw OCR result for a score."""
     result = await session.execute(

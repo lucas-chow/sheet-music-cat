@@ -4,15 +4,18 @@
  * The bar holds the identity of the app, the way back to the library, and
  * the two switches that belong to the person rather than to the score — the
  * theme and the language.
+ *
+ * The way back is one way: to the library. Going back through the browser's
+ * history would leave the app when the score was opened from a link.
  */
 
-import { AppBar, Box, Button, IconButton, Toolbar, Tooltip, Typography } from "@mui/material";
+import { AppBar, Box, Button, IconButton, Stack, Toolbar, Tooltip, Typography } from "@mui/material";
 import { useColorScheme } from "@mui/material/styles";
 import type { ReactNode } from "react";
 import { Link as RouterLink } from "react-router-dom";
 
 import { useI18n } from "../contexts/I18nContext";
-import { BackIcon, DownloadIcon, GlobeIcon, MoonIcon, SunIcon } from "./icons";
+import { BackIcon, DownloadIcon, GlobeIcon, MoonIcon, MusicNoteIcon, SunIcon } from "./icons";
 
 /** The languages the interface is offered in, in the order they cycle. */
 const LANGUAGES = [
@@ -23,19 +26,18 @@ const LANGUAGES = [
 /**
  * The bar and the page.
  *
- * `title` and `subtitle` describe what is on screen; `onBack` adds the way
- * back to the library.
+ * `title` and `subtitle` describe what is on screen; `onExport` adds the
+ * export button.
  */
 export function AppShell({
   title,
   subtitle,
-  onBack,
   onExport,
   children,
 }: {
-  title: string;
+  /** The page's own title, when the bar says something about it. */
+  title?: string;
   subtitle?: string;
-  onBack?: () => void;
   /** The export button, when the page has something to export. */
   onExport?: () => void;
   children: ReactNode;
@@ -62,35 +64,47 @@ export function AppShell({
         }}
       >
         <Toolbar sx={{ gap: 1.5, minHeight: { xs: 56, sm: 64 } }}>
-          {onBack && (
-            <Tooltip title={t("app.backToLibrary")}>
-              <IconButton
-                component={RouterLink}
-                to="/"
-                onClick={onBack}
-                aria-label={t("app.backToLibrary")}
-                edge="start"
-              >
-                <BackIcon />
-              </IconButton>
-            </Tooltip>
-          )}
-
-          <Box sx={{ minWidth: 0, flexGrow: 1 }}>
-            <Typography
-              variant="h6"
-              component="h1"
-              noWrap
-              sx={{ fontWeight: 600, lineHeight: 1.2 }}
+          <Tooltip title={t("app.backToLibrary")}>
+            <IconButton
+              component={RouterLink}
+              to="/"
+              aria-label={t("app.backToLibrary")}
+              edge="start"
             >
-              {title}
+              <BackIcon />
+            </IconButton>
+          </Tooltip>
+
+          {/* The app's mark and name: the way home, and the one thing that
+              is the same on every page. */}
+          <Stack
+            component={RouterLink}
+            to="/"
+            direction="row"
+            spacing={0.75}
+            sx={{ alignItems: "center", color: "inherit", textDecoration: "none" }}
+          >
+            <MusicNoteIcon sx={{ color: "secondary.main", fontSize: 22 }} />
+            <Typography variant="subtitle2" sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
+              {t("app.name")}
             </Typography>
-            {subtitle && (
-              <Typography variant="body2" color="text.secondary" noWrap>
-                {subtitle}
-              </Typography>
-            )}
-          </Box>
+          </Stack>
+
+          {(title || subtitle) && (
+            <Box sx={{ minWidth: 0, flexGrow: 1, ml: 1 }}>
+              {title && (
+                <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
+                  {title}
+                </Typography>
+              )}
+              {subtitle && (
+                <Typography variant="caption" color="text.secondary" noWrap>
+                  {subtitle}
+                </Typography>
+              )}
+            </Box>
+          )}
+          {!title && !subtitle && <Box sx={{ flexGrow: 1 }} />}
 
           {onExport && (
             <Button

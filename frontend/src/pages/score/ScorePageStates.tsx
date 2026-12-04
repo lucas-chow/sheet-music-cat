@@ -14,7 +14,7 @@ import { useI18n } from "../../contexts/I18nContext";
 export function ScoreLoading() {
   const { t } = useI18n();
   return (
-    <AppShell title={t("app.title")}>
+    <AppShell>
       <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
         <CircularProgress aria-label={t("score.loading")} />
       </Box>
@@ -24,9 +24,8 @@ export function ScoreLoading() {
 
 /** The score could not be read. */
 export function ScoreError({ message }: { message: string }) {
-  const { t } = useI18n();
   return (
-    <AppShell title={t("app.title")}>
+    <AppShell>
       <Alert severity="error" sx={{ m: 2 }}>
         {message}
       </Alert>
@@ -38,7 +37,7 @@ export function ScoreError({ message }: { message: string }) {
 export function ScoreNotFound() {
   const { t } = useI18n();
   return (
-    <AppShell title={t("app.title")}>
+    <AppShell>
       <Alert severity="info" sx={{ m: 2 }}>
         {t("score.notFound")}
       </Alert>
