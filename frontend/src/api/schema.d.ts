@@ -153,6 +153,7 @@ export interface ScoreDetailOut {
   measure_count: number;
   musicxml: string;
   notation: 'staff' | 'numbered';
+  source_filename?: string | null;
   target_key: string | null;
   title: string | null;
   transposition: number;
@@ -167,11 +168,16 @@ export interface ScoreOut {
   instrument: string;
   measure_count: number;
   notation: 'staff' | 'numbered';
+  source_filename?: string | null;
   target_key: string | null;
   title: string | null;
   transposition: number;
   updated_at: string;
   view: 'staff' | 'numbered' | 'side_by_side';
+}
+
+export interface TitleIn {
+  title?: string;
 }
 
 export interface TrackOut {

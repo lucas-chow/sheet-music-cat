@@ -49,6 +49,16 @@ export const MUSICXML = `<?xml version="1.0" encoding="UTF-8"?>
 export const LYRICS = ["one", "two", "three", "four", "five", "six", "seven"];
 
 /**
+ * A small PNG, as the bytes of a picture that was uploaded.
+ *
+ * It is a real PNG, so the browser shows it as a picture.
+ */
+export const UPLOADED_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAHElEQVQ4jWNgGAWjYBSMglEwCkbBKBgFo2AUAAAHkgABs0NkuwAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+/**
  * Import the fixture score and bind the lyrics to its notes.
  *
  * Returns the id of the new score.
@@ -84,6 +94,33 @@ export async function seedScore(api: APIRequestContext): Promise<string> {
   });
   if (!lyrics.ok()) {
     throw new Error(`the fixture lyrics could not be saved: ${lyrics.status()}`);
+  }
+  return scoreId;
+}
+
+/**
+ * Upload a picture and return the score id.
+ *
+ * A score that was uploaded has the file it came from, which is what the
+ * correction interface shows beside the page that was read.
+ */
+export async function seedUploadedScore(api: APIRequestContext): Promise<string> {
+  const uploaded = await api.post(`${API_BASE}/scores/upload`, {
+    multipart: {
+      file: {
+        name: "uploaded.png",
+        mimeType: "image/png",
+        buffer: UPLOADED_PNG,
+      },
+    },
+  });
+  if (!uploaded.ok()) {
+    throw new Error(`the fixture score could not be uploaded: ${uploaded.status()}`);
+  }
+  const job = (await uploaded.json()) as { score_id?: string };
+  const scoreId = job.score_id ?? "";
+  if (!scoreId) {
+    throw new Error("the upload gave no score id");
   }
   return scoreId;
 }

@@ -16,6 +16,7 @@ import {
   downloadScoreExport,
   fetchScore,
   fetchSoundingScore,
+  renameScore,
   saveLyrics,
   saveScore,
   setScoreInstrument,
@@ -184,6 +185,19 @@ export function useScoreActions(options: Options) {
     [onScoreChange, scoreId],
   );
 
+  const rename = useCallback(
+    async (title: string) => {
+      if (!scoreId || !score) {
+        return;
+      }
+      // The rename returns the score without its MusicXML, so the score on
+      // the screen keeps the one it has.
+      const renamed = await renameScore(scoreId, title);
+      onScoreChange({ ...score, title: renamed.title });
+    },
+    [onScoreChange, score, scoreId],
+  );
+
   const selectInstrument = useCallback(
     async (instrument: string) => {
       if (!scoreId) {
@@ -236,6 +250,7 @@ export function useScoreActions(options: Options) {
     transpose,
     resetTransposition,
     pickKey,
+    rename,
     selectInstrument,
     playSounding,
     showWritten,

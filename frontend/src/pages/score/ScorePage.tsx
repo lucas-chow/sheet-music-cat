@@ -109,6 +109,7 @@ export function ScorePage() {
         fifths={numbered?.fifths ?? 0}
         timeSignature={numbered?.time_signature ?? "4/4"}
         tempo={display.tempo}
+        onRename={(title) => void actions.rename(title)}
       >
         <ViewSwitch view={display.view} onChange={display.setView} />
       </ScoreHeader>

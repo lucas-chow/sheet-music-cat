@@ -72,6 +72,7 @@ export function ScoreTools({
       <ScorePanels
         panel={display.panel === "practice" ? null : display.panel}
         scoreId={score.id}
+        sourceFilename={score.source_filename}
         lyrics={lyrics}
         noteIds={[...measures.keys()]}
         onLyricsChange={onLyricsChange}

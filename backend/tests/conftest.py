@@ -10,6 +10,10 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from app.db.base import Base
 from app.db.session import build_engine, build_session_factory, get_db_session
 
+# The models are imported before the schema is made, so every table the
+# models declare is one the database has.
+import app.db.models  # noqa: F401  isort:skip
+
 
 @pytest.fixture
 def database_path(tmp_path: Path) -> Path:
